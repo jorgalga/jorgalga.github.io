@@ -1,5 +1,6 @@
 import { createRouter, createWebHashHistory, type RouteLocationNormalized } from 'vue-router'
 import { findProject, sectionOfProject, type Section } from './content'
+import { site } from './site'
 import AboutView from './views/AboutView.vue'
 import ContactView from './views/ContactView.vue'
 import CvView from './views/CvView.vue'
@@ -36,4 +37,23 @@ export const router = createRouter({
     if (section && section === sectionOf(from)) return false
     return { top: 0 }
   },
+})
+
+// Título de cada página en la pestaña. El del CV es el nombre que propone el navegador al guardar el PDF.
+const base = `${site.brand.main} ${site.brand.accent} ${site.brand.sub}`
+const pageTitles: Record<string, string> = {
+  '/studio': 'Studio',
+  '/portfolio': 'Portfolio',
+  '/lab': 'Lab',
+  '/about': 'About',
+  '/contact': 'Contact',
+}
+router.afterEach((to) => {
+  if (to.path === '/cv') {
+    document.title = `CV - ${site.author}`
+    return
+  }
+  const project = to.params.slug ? findProject(String(to.params.slug)) : undefined
+  const page = project?.title ?? pageTitles[to.path]
+  document.title = page ? `${page} · ${base}` : base
 })

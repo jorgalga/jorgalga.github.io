@@ -3,16 +3,10 @@
   "Download PDF" abre el diálogo de impresión: ahí se elige "Guardar como PDF".
 -->
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted } from 'vue'
 import profile from '../content/profile.json'
 import { site } from '../site'
 
 const web = 'jorgalga.github.io'
-
-// el título de la página es el nombre que el navegador propone para el PDF
-const title = document.title
-onMounted(() => (document.title = `CV - ${site.author}`))
-onBeforeUnmount(() => (document.title = title))
 
 const print = () => window.print()
 </script>
