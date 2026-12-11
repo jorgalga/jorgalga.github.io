@@ -5,5 +5,6 @@ export const site = {
   author: 'Jorge Gálvez Gabarda',
   alias: '@jorgalga',
   email: 'jorgalga83@gmail.com',
-  contactUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSfJDn8YDm_Fhzda4x389G9HvnQ4dUmrpxP5fL0__8Cyf-mINA/viewform',
+  // Clave del formulario de contacto (se pide en https://web3forms.com). Es pública.
+  formKey: 'aaed2038-3e39-4181-9d57-1e948f814234',
 }

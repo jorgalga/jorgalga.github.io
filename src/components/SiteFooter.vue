@@ -13,7 +13,7 @@ import { site } from '../site'
       </nav>
     </div>
     <div class="actions">
-      <a class="btn panel" :href="site.contactUrl" target="_blank" rel="noopener">Contact</a>
+      <RouterLink class="btn panel" to="/contact">Contact</RouterLink>
       <RouterLink class="btn panel secondary" to="/cv">CV</RouterLink>
     </div>
   </footer>

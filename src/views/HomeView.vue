@@ -50,7 +50,8 @@ const latest = projects.slice(0, 6)
   --cut: 24px;
   display: flex;
   align-items: center;
-  min-height: min(68vh, 600px);
+  justify-content: center;
+  min-height: min(76vh, 660px);
   margin-top: 24px;
 }
 .screen {
@@ -62,30 +63,36 @@ const latest = projects.slice(0, 6)
 .tint {
   position: absolute;
   inset: 0;
-  background: linear-gradient(100deg, rgb(11 13 16 / 0.96) 30%, rgb(11 13 16 / 0.7) 65%, rgb(69 99 116 / 0.45));
+  background: radial-gradient(ellipse at center, rgb(11 13 16 / 0.82) 15%, rgb(11 13 16 / 0.55) 45%, rgb(11 13 16 / 0.1) 85%);
 }
 .content {
   position: relative;
+  text-shadow: 0 2px 12px rgb(0 0 0 / 0.8);
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 40px;
-  padding: 48px;
+  gap: 20px;
+  padding: 40px 24px;
+  text-align: center;
 }
 .mark {
-  width: 130px;
+  width: 120px;
   height: auto;
+  filter: drop-shadow(0 6px 18px rgb(0 0 0 / 0.7));
 }
 h1 {
-  max-width: 14ch;
+  margin-top: 0;
 }
 .red { color: var(--red); }
 p {
   max-width: 44ch;
+  margin-inline: auto;
   font-size: 1.1rem;
 }
 .actions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 12px;
   margin-top: 28px;
 }
@@ -98,14 +105,8 @@ p {
   text-align: center;
 }
 @media (max-width: 640px) {
-  .content {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 20px;
-    padding: 32px 24px;
-  }
   .mark {
-    width: 72px;
+    width: 80px;
   }
 }
 </style>

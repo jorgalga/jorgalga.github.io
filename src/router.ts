@@ -1,6 +1,7 @@
 import { createRouter, createWebHashHistory, type RouteLocationNormalized } from 'vue-router'
 import { findProject, sectionOfProject, type Section } from './content'
 import AboutView from './views/AboutView.vue'
+import ContactView from './views/ContactView.vue'
 import CvView from './views/CvView.vue'
 import HomeView from './views/HomeView.vue'
 import ProjectsView from './views/ProjectsView.vue'
@@ -24,6 +25,7 @@ export const router = createRouter({
     { path: '/lab', component: ProjectsView },
     { path: '/about', component: AboutView },
     { path: '/cv', component: CvView },
+    { path: '/contact', component: ContactView },
     { path: '/projects', redirect: '/portfolio' },
     // Detalle de un proyecto: se abre sobre su lista (mantiene las URLs antiguas)
     { path: '/:slug', component: ProjectsView, props: true },

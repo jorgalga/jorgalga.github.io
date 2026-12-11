@@ -8,6 +8,7 @@ const links = [
   { to: '/', label: 'Home', active: () => route.path === '/' },
   { to: '/studio', label: 'Studio', active: () => sectionOf(route) === 'studio' },
   { to: '/about', label: 'About', active: () => route.path === '/about' },
+  { to: '/contact', label: 'Contact', active: () => route.path === '/contact' },
 ]
 </script>
 
@@ -117,6 +118,7 @@ nav a.current::after { background: var(--paper); }
   }
   nav {
     justify-content: center;
+    gap: 24px;
     padding: 4px 0 8px;
   }
 }

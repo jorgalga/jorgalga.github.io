@@ -8,7 +8,7 @@ import { BadTVShader, FilmShader, RGBShiftShader, StaticShader } from './shaders
 /** Monta la animación dentro de `container` y devuelve una función para desmontarla. */
 export function createIntro(container: HTMLElement): () => void {
   const video = document.createElement('video')
-  video.src = '/static/video/introhome.mp4'
+  video.src = '/static/video/introhome_slow.mp4'
   video.loop = true
   video.muted = true
   video.playsInline = true
@@ -57,7 +57,7 @@ export function createIntro(container: HTMLElement): () => void {
 
   let time = 0
   renderer.setAnimationLoop(() => {
-    time += 0.1
+    time += 0.04
     for (const pass of [film, badTV, noise]) set(pass, { time })
     composer.render()
   })

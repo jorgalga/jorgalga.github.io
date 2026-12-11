@@ -6,7 +6,6 @@ let destroy: (() => void) | undefined
 let unmounted = false
 
 onMounted(async () => {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
   try {
     // three.js se carga aparte para no retrasar el resto de la página
     const { createIntro } = await import('../intro/createIntro')
@@ -22,7 +21,11 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="container" class="video" aria-hidden="true"></div>
+  <div class="video" aria-hidden="true">
+    <div ref="container" class="canvas-container"></div>
+    <!-- tiñe el vídeo con los colores de la marca: rojo a un lado, azul al otro -->
+    <div class="duotone"></div>
+  </div>
 </template>
 
 <style scoped>
@@ -30,11 +33,22 @@ onBeforeUnmount(() => {
   position: absolute;
   inset: 0;
   overflow: hidden;
+  isolation: isolate;
 }
-.video :deep(canvas) {
+.canvas-container {
+  position: absolute;
+  inset: 0;
+}
+.canvas-container :deep(canvas) {
   display: block;
-  filter: grayscale(1) contrast(1.5) brightness(0.45);
+  filter: grayscale(1) contrast(1.5) brightness(0.6);
   /* oculta las franjas negras que deja la distorsión en los bordes */
-  transform: scale(1.06);
+  transform: scale(1.22);
+}
+.duotone {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, #e0432c 38%, #a8434a 52%, #3f7fa3 68%);
+  mix-blend-mode: color;
 }
 </style>
