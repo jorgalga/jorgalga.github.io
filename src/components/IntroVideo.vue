@@ -22,6 +22,8 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="video" aria-hidden="true">
+    <!-- póster: se ve al instante mientras llegan el código y el vídeo -->
+    <img class="poster" src="/static/video/introhome-poster.jpg" alt="" fetchpriority="high" width="1280" height="640">
     <div ref="container" class="canvas-container"></div>
     <!-- tiñe el vídeo con los colores de la marca: rojo a un lado, azul al otro -->
     <div class="duotone"></div>
@@ -35,9 +37,24 @@ onBeforeUnmount(() => {
   overflow: hidden;
   isolation: isolate;
 }
+.poster,
 .canvas-container {
   position: absolute;
   inset: 0;
+}
+.poster {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.5) brightness(0.6);
+  transform: scale(1.22);
+}
+.canvas-container {
+  opacity: 0;
+  transition: opacity 1.2s ease-in;
+}
+.canvas-container.ready {
+  opacity: 1;
 }
 .canvas-container :deep(canvas) {
   display: block;

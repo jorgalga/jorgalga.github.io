@@ -8,7 +8,12 @@ import { BadTVShader, FilmShader, RGBShiftShader, StaticShader } from './shaders
 /** Monta la animación dentro de `container` y devuelve una función para desmontarla. */
 export function createIntro(container: HTMLElement): () => void {
   const video = document.createElement('video')
-  video.src = '/static/video/introhome_slow.mp4'
+  // versión pequeña en móviles, pantallas estrechas y con ahorro de datos
+  const light = window.matchMedia('(max-width: 640px)').matches || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData
+  video.src = `/static/video/introhome-${light ? 640 : 1280}.mp4`
+  video.preload = 'auto'
+  // al empezar a verse, el vídeo aparece en fundido sobre el póster
+  video.addEventListener('playing', () => container.classList.add('ready'), { once: true })
   video.loop = true
   video.muted = true
   video.playsInline = true
