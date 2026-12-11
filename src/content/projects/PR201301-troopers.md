@@ -2,6 +2,7 @@
 title: "Troopers"
 year: 2013
 client: personal-project-interface-cultures
+type: personal
 roles: [3d]
 cover:
   image: "/static/thumb-troops-c.png"

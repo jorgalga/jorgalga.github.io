@@ -6,6 +6,7 @@ let destroy: (() => void) | undefined
 let unmounted = false
 
 onMounted(async () => {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
   try {
     // three.js se carga aparte para no retrasar el resto de la página
     const { createIntro } = await import('../intro/createIntro')
@@ -21,41 +22,19 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="intro">
-    <div ref="container" class="canvas-container"></div>
-    <div class="logo-intro"></div>
-  </div>
+  <div ref="container" class="video" aria-hidden="true"></div>
 </template>
 
 <style scoped>
-.intro {
-  width: 100%;
-  height: 80vh;
-  background-color: black;
-  position: relative;
-  overflow: hidden;
-}
-.canvas-container {
+.video {
   position: absolute;
   inset: 0;
+  overflow: hidden;
 }
-.canvas-container :deep(canvas) {
+.video :deep(canvas) {
   display: block;
-  opacity: 0.7;
-  filter: contrast(1.5);
-}
-.logo-intro {
-  position: absolute;
-  width: 30vh;
-  height: 30vh;
-  top: 50%;
-  left: 50%;
-  transform: translate3d(-50%, -50%, 0);
-  background-image: url('/static/img/logo_jgg_white_.jpg');
-  background-size: contain;
-  background-repeat: no-repeat;
-  mix-blend-mode: darken;
-  opacity: 0.85;
-  filter: invert(1);
+  filter: grayscale(1) contrast(1.5) brightness(0.45);
+  /* oculta las franjas negras que deja la distorsión en los bordes */
+  transform: scale(1.06);
 }
 </style>

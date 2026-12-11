@@ -2,6 +2,7 @@
 title: "City in progress: Nightwatch Barcelona"
 year: 2016
 client: personal-project
+type: personal
 roles: [video]
 media:
   - type: "youtube"

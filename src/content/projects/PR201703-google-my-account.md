@@ -2,6 +2,7 @@
 title: "Google My Account"
 year: 2017
 client: b-reel
+type: professional
 roles: [fullstack]
 cover:
   image: "/static/thumb-myAccount-c.jpg"

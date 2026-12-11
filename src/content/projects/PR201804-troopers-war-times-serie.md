@@ -2,6 +2,7 @@
 title: "Troopers: War times Serie"
 year: 2018
 client: personal-project
+type: personal
 roles: [3d]
 media:
   - type: "image"

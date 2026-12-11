@@ -2,6 +2,7 @@
 title: "El Paradigma: Un estudiante, una visión, una lucha"
 year: 2009
 client: personal-project-etsinf
+type: personal
 roles: []
 media:
   - type: "youtube-playlist"

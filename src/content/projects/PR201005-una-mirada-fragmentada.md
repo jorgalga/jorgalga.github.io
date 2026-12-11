@@ -2,6 +2,7 @@
 title: "Una mirada fragmentada"
 year: 2010
 client: personal-project-mavm
+type: personal
 roles: []
 media:
   - type: "youtube-playlist"

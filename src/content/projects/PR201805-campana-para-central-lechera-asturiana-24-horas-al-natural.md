@@ -2,6 +2,7 @@
 title: "Campaña para Central Lechera Asturiana - 24 horas al natural"
 year: 2018
 client: ogilvy-and-mather
+type: professional
 roles: [frontend]
 links:
   - label: site

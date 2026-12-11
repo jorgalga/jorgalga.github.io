@@ -2,6 +2,7 @@
 title: "Seqduino"
 year: 2013
 client: personal-project-interface-cultures
+type: personal
 roles: []
 media:
   - type: "youtube"

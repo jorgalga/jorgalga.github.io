@@ -2,6 +2,7 @@
 title: "Le memoire des ondes"
 year: 2011
 client: personal-project-mavm
+type: personal
 roles: []
 media:
   - type: "youtube"

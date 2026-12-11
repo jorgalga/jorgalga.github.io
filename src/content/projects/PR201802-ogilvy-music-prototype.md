@@ -2,6 +2,7 @@
 title: "Ogilvy Music prototype"
 year: 2018
 client: ogilvy-and-mather
+type: professional
 roles: [frontend]
 links:
   - label: site

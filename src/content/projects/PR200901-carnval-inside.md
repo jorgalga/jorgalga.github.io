@@ -2,6 +2,7 @@
 title: "Carnval Inside"
 year: 2009
 client: personal-project
+type: personal
 roles: []
 media:
   - type: "youtube-playlist"

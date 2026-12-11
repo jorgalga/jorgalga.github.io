@@ -2,6 +2,7 @@
 title: "La vella y el western"
 year: 2008
 client: personal-project-etsinf
+type: personal
 roles: []
 media:
   - type: "youtube"

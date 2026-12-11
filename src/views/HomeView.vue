@@ -1,21 +1,106 @@
 <script setup lang="ts">
-import AboutSection from '../components/AboutSection.vue'
+import { useRouter } from 'vue-router'
 import IntroVideo from '../components/IntroVideo.vue'
-import PortfolioSection from '../components/PortfolioSection.vue'
+import ProjectGrid from '../components/ProjectGrid.vue'
+import { projectsIn } from '../content'
+import { site } from '../site'
 
-defineProps<{ slug?: string }>()
+const router = useRouter()
+const projects = projectsIn.projects
+const latest = projects.slice(0, 6)
 </script>
 
 <template>
-  <div class="home">
-    <IntroVideo />
-    <AboutSection />
-    <PortfolioSection :slug="slug" />
-  </div>
+  <section class="page">
+    <div class="hero panel">
+      <div class="screen">
+        <IntroVideo />
+        <div class="tint"></div>
+      </div>
+      <div class="content">
+        <img :src="site.brand.logo" alt="" class="mark">
+        <div>
+          <h1>
+            <span class="red">{{ site.brand.main }}</span> {{ site.brand.accent }} {{ site.brand.sub }}
+          </h1>
+          <p>{{ site.tagline }}</p>
+          <div class="actions">
+            <RouterLink class="btn panel" to="/projects">View projects</RouterLink>
+            <RouterLink class="btn panel secondary" to="/studio">The studio</RouterLink>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page latest">
+    <h2 class="label">Latest projects</h2>
+    <ProjectGrid :projects="latest" @open="(slug) => router.push(`/${slug}`)" />
+    <p class="more"><RouterLink class="btn panel secondary" to="/projects">All {{ projects.length }} projects</RouterLink></p>
+  </section>
 </template>
 
 <style scoped>
-.home {
-  background-color: #171717;
+.hero {
+  --cut: 24px;
+  display: flex;
+  align-items: center;
+  min-height: min(68vh, 600px);
+  margin-top: 24px;
+}
+.screen {
+  position: absolute;
+  inset: 8px;
+  overflow: hidden;
+  clip-path: polygon(18px 0, calc(100% - 18px) 0, 100% 18px, 100% calc(100% - 18px), calc(100% - 18px) 100%, 18px 100%, 0 calc(100% - 18px), 0 18px);
+}
+.tint {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, rgb(11 13 16 / 0.96) 30%, rgb(11 13 16 / 0.7) 65%, rgb(69 99 116 / 0.45));
+}
+.content {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  padding: 48px;
+}
+.mark {
+  width: 130px;
+  height: auto;
+}
+h1 {
+  max-width: 14ch;
+}
+.red { color: var(--red); }
+p {
+  max-width: 44ch;
+  font-size: 1.1rem;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+.latest {
+  margin-top: 72px;
+}
+.more {
+  max-width: none;
+  margin-top: 32px;
+  text-align: center;
+}
+@media (max-width: 640px) {
+  .content {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 32px 24px;
+  }
+  .mark {
+    width: 72px;
+  }
 }
 </style>

@@ -2,6 +2,7 @@
 title: "Unleash site for the 2019 festival"
 year: 2019
 client: freelancer
+type: professional
 roles: [frontend]
 links:
   - label: site

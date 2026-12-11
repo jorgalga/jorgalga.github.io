@@ -2,6 +2,7 @@
 title: "Los archivos de Oasis"
 year: 2018
 client: ogilvy-and-mather
+type: professional
 roles: [frontend]
 note: "Campaign finished"
 cover:

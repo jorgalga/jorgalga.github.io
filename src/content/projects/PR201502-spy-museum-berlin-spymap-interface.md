@@ -2,6 +2,7 @@
 title: "SPY MUSEUM BERLIN: Spymap interface"
 year: 2015
 client: ars-electronica
+type: professional
 roles: [fullstack]
 links:
   - label: site

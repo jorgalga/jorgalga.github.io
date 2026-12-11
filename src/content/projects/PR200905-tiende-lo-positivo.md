@@ -2,6 +2,7 @@
 title: "Tiende lo + positivo"
 year: 2009
 client: personal-project-mavm
+type: personal
 roles: []
 media:
   - type: "youtube-playlist"

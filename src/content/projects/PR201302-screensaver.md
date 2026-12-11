@@ -2,6 +2,7 @@
 title: "ScreenSaver"
 year: 2013
 client: personal-project-interface-cultures
+type: personal
 roles: []
 ---
 

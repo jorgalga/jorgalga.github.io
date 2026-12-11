@@ -2,6 +2,7 @@
 title: "AE pieces"
 year: 2008
 client: personal-project
+type: personal
 roles: []
 media:
   - type: "youtube-playlist"

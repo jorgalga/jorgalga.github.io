@@ -1,151 +1,147 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import type { Project } from '../content/schema'
+import { nextTick, onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue'
+import { clients } from '../content'
+import { ROLES, type Project } from '../content/schema'
 import ProjectMedia from './ProjectMedia.vue'
 
 const props = defineProps<{ project?: Project }>()
 const emit = defineEmits<{ close: [] }>()
+const dialog = useTemplateRef('dialog')
 
-// Se conserva el último proyecto para que no se vacíe durante la animación de cierre.
-const shown = ref<Project>()
-const open = computed(() => props.project !== undefined)
-
-/** Un único vídeo se muestra centrado sobre fondo negro. */
-const centered = computed(
-  () => shown.value?.media.length === 1 && shown.value.media[0]!.type !== 'image',
-)
-
-watch(
-  () => props.project,
-  (project) => {
-    if (project) shown.value = project
-    document.getElementById('app')?.classList.toggle('no-scroll', open.value)
-  },
-  { immediate: true },
-)
-
-const onKey = (event: KeyboardEvent) => {
-  if (event.key === 'Escape' && open.value) emit('close')
+// <dialog> nativo: gestiona el foco, la tecla Escape y bloquea lo que hay detrás
+async function sync() {
+  document.body.classList.toggle('no-scroll', !!props.project)
+  await nextTick()
+  if (props.project && !dialog.value?.open) dialog.value?.showModal()
+  if (!props.project) dialog.value?.close()
 }
-onMounted(() => window.addEventListener('keydown', onKey))
-onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
+watch(() => props.project, sync)
+onMounted(sync)
+onBeforeUnmount(() => document.body.classList.remove('no-scroll'))
 </script>
 
 <template>
-  <div class="backdrop" :class="{ active: open }" @click.self="emit('close')">
-    <div v-if="shown" class="dialog" :class="{ centered }" role="dialog" aria-modal="true">
-      <button class="close" aria-label="Cerrar" @click="emit('close')">×</button>
-      <div class="info">
-        <h2>{{ shown.title }}</h2>
-        <h3>{{ shown.year }}</h3>
-        <div v-html="shown.html"></div>
-      </div>
-      <div class="scroll">
-        <!-- Al cerrar se quitan los vídeos para que dejen de sonar -->
-        <div v-if="open" class="media" :class="{ centered }">
-          <ProjectMedia v-for="(item, i) in shown.media" :key="`${shown.id}-${i}`" :item="item" :title="shown.title" />
+  <dialog ref="dialog" :aria-label="project?.title" @cancel.prevent="emit('close')" @click.self="emit('close')">
+    <div v-if="project" class="frame panel">
+      <button class="close btn panel" aria-label="Close" @click="emit('close')">✕</button>
+      <div class="layout" :class="{ 'text-only': !project.media.length }">
+        <div v-if="project.media.length" class="media">
+          <ProjectMedia v-for="(item, i) in project.media" :key="`${project.id}-${i}`" :item="item" :title="project.title" />
+        </div>
+        <div class="info">
+          <p class="client">{{ clients[project.client]!.name }} · {{ project.year }}</p>
+          <h2>{{ project.title }}</h2>
+          <ul v-if="project.roles.length">
+            <li v-for="r in project.roles" :key="r">{{ ROLES[r] }}</li>
+          </ul>
+          <p v-if="project.note"><i>{{ project.note }}</i></p>
+          <div class="description" v-html="project.html"></div>
+          <div class="links">
+            <a v-for="link in project.links" :key="link.url" class="btn panel" :href="link.url" target="_blank" rel="noopener">{{ link.label }} ↗</a>
+          </div>
         </div>
       </div>
     </div>
-  </div>
+  </dialog>
 </template>
 
 <style scoped>
-.backdrop {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100vh;
-  z-index: 999;
-  background-color: #110011dd;
-  opacity: 0;
-  transition: 0.5s;
-  pointer-events: none;
-  visibility: hidden;
+dialog {
+  width: min(1120px, 100% - 24px);
+  max-width: none;
+  height: min(760px, 100% - 24px);
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--paper);
 }
-.backdrop.active {
-  opacity: 1;
-  pointer-events: all;
-  visibility: visible;
+dialog::backdrop {
+  background: rgb(5 6 8 / 0.88);
 }
-.dialog {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate3d(-50%, -40%, 0);
-  transition: 0.5s;
-  width: 80%;
-  max-width: 1024px;
-  height: 84%;
-  background-color: white;
-  overflow: hidden;
-}
-.active .dialog {
-  transform: translate3d(-50%, -50%, 0);
-}
-.dialog.centered {
-  background-color: black;
+.frame {
+  --cut: 22px;
+  --edge: var(--steel);
+  height: 100%;
+  padding: 16px;
 }
 .close {
+  --cut: 7px;
   position: absolute;
-  top: 8px;
-  left: 8px;
-  z-index: 20;
-  width: 36px;
-  height: 36px;
-  border: 0;
-  background-color: #171717;
-  color: white;
-  font-size: 24px;
-  cursor: pointer;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  min-height: 36px;
+  padding: 0 12px;
 }
-.info {
-  position: absolute;
-  top: 0;
-  right: 0;
-  z-index: 10;
-  width: calc(50% - 60px);
-  max-height: 100%;
-  overflow-y: auto;
-  box-sizing: border-box;
-  padding: 30px;
-  text-align: left;
-  background-color: #ffffffdd;
-  color: #112;
-  text-shadow: 0 0 4px #cccccc;
-  box-shadow: 0 0 4px #cccccc;
-  transition: 0.25s;
-  transform: translate3d(calc(100% - 50px), 0, 0);
-}
-.info:hover,
-.info:focus-within {
-  transform: translate3d(0, 0, 0);
-}
-.scroll {
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 24px;
   height: 100%;
+}
+.layout.text-only {
+  grid-template-columns: minmax(0, 1fr);
+}
+.media,
+.info {
   overflow-y: auto;
 }
 .media {
-  padding-bottom: 30px;
-}
-.media.centered {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
+  flex-direction: column;
+  gap: 16px;
+}
+.info {
+  padding: 40px 8px 8px 0;
+}
+.client {
+  color: #6c8fa3;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
   padding: 0;
+  list-style: none;
 }
-.media.centered :deep(iframe) {
-  margin: 0 auto;
+li {
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  font-size: 0.75rem;
 }
-@media only screen and (max-width: 600px) {
-  .dialog {
-    width: 100%;
-    height: 100%;
+.description {
+  font-size: 0.92rem;
+  overflow-wrap: break-word;
+}
+.description :deep(a) {
+  color: #8db4ca;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+@media (max-width: 760px) {
+  .layout,
+  .layout.text-only {
+    display: block;
+    overflow-y: auto;
+  }
+  .media,
+  .info {
+    overflow: visible;
+  }
+  .media {
+    padding-top: 40px;
   }
   .info {
-    width: 100%;
+    padding-top: 24px;
   }
 }
 </style>

@@ -30,6 +30,8 @@ export const projectSchema = z.strictObject({
   year: z.number().int(),
   /** Clave de clients.json */
   client: z.string(),
+  /** Los profesionales salen en Projects; los personales, en Lab */
+  type: z.enum(['professional', 'personal']),
   roles: z.array(z.enum(Object.keys(ROLES) as [Role, ...Role[]])).default([]),
   /** Aclaración bajo el título, p. ej. "Not Active" */
   note: z.string().optional(),

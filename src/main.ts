@@ -1,14 +1,8 @@
+import '@fontsource-variable/montserrat/wght.css'
+import '@fontsource-variable/montserrat/wght-italic.css'
+import './styles/theme.css'
 import { createApp } from 'vue'
-import { createRouter, createWebHashHistory } from 'vue-router'
 import App from './App.vue'
-import HomeView from './views/HomeView.vue'
-
-const router = createRouter({
-  history: createWebHashHistory(),
-  routes: [
-    { path: '/', component: HomeView },
-    { path: '/:slug', component: HomeView, props: true },
-  ],
-})
+import { router } from './router'
 
 createApp(App).use(router).mount('#app')

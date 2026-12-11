@@ -10,8 +10,28 @@ export const projects: Project[] = Object.values(files)
 
 export const clients: Record<string, Client> = clientData
 
+export type Section = 'projects' | 'lab'
+
+export const projectsIn: Record<Section, Project[]> = {
+  projects: projects.filter((p) => p.type === 'professional'),
+  lab: projects.filter((p) => p.type === 'personal'),
+}
+
+export function sectionOfProject(project: Project): Section {
+  return project.type === 'personal' ? 'lab' : 'projects'
+}
+
 export function hasDetail(project: Project): boolean {
   return project.media.length > 0 || project.html !== ''
+}
+
+/** Imagen de la tarjeta: la miniatura o, si no hay, la primera foto o vídeo. */
+export function coverFor(project: Project): { image: string; hover?: string } | undefined {
+  if (project.cover) return project.cover
+  for (const item of project.media) {
+    if (item.type === 'image') return { image: item.src }
+    if (item.type === 'youtube') return { image: `https://i.ytimg.com/vi/${item.id}/hqdefault.jpg` }
+  }
 }
 
 /** Busca por slug. Los enlaces antiguos usaban un trozo del título (#/Makers). */

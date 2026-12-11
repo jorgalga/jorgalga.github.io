@@ -23,6 +23,7 @@ Se ordenan por la primera parte, del más reciente al más antiguo.
 title: "Mi proyecto"
 year: 2026
 client: freelancer            # clave de src/content/clients.json
+type: professional            # professional (sale en Projects) o personal (sale en Lab)
 roles: [frontend, 3d]         # ver ROLES en src/content/schema.ts
 note: "Not Active"            # opcional
 draft: false                  # true para no publicarlo

@@ -2,6 +2,7 @@
 title: "¿Qué es de tu vihda?"
 year: 2009
 client: personal-project-mavm
+type: personal
 roles: []
 media:
   - type: "youtube-playlist"

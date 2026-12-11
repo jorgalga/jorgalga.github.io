@@ -2,6 +2,7 @@
 title: "Drei - \"There is another way\""
 year: 2013
 client: ars-electronica
+type: professional
 roles: [fullstack]
 links:
   - label: site

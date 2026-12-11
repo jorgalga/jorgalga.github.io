@@ -19,24 +19,21 @@ function embedUrl(item: Exclude<Media, { type: 'image' }>): string {
     :src="embedUrl(item)"
     :title="title"
     allow="autoplay; encrypted-media; fullscreen"
-    allowfullscreen
   ></iframe>
 </template>
 
 <style scoped>
 img {
   display: block;
-  width: 75%;
-  max-width: 700px;
-  margin: 30px auto 0;
-  box-shadow: 0 2px 10px #80808080;
+  width: 100%;
+  height: auto;
 }
 iframe {
   display: block;
+  flex-shrink: 0;
   width: 100%;
-  max-width: 700px;
   aspect-ratio: 16 / 9;
   border: 0;
-  margin: 30px auto 0;
+  background: black;
 }
 </style>

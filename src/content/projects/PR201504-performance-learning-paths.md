@@ -2,6 +2,7 @@
 title: "Performance Learning paths"
 year: 2015
 client: uoc-oberta-publishing
+type: professional
 roles: [frontend]
 links:
   - label: site

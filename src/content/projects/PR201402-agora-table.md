@@ -2,6 +2,7 @@
 title: "Agora Table"
 year: 2014
 client: ars-electronica
+type: professional
 roles: [frontend]
 links:
   - label: site

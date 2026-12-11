@@ -2,6 +2,7 @@
 title: "Un huevo de cortinillas"
 year: 2010
 client: personal-project-mavm
+type: personal
 roles: []
 links:
   - label: site

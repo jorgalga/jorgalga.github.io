@@ -2,6 +2,7 @@
 title: "Troopers: Trbovlje Serie"
 year: 2013
 client: personal-project-speculum-atrium
+type: personal
 roles: [3d]
 cover:
   image: "/static/thumb-troops-trb-c.png"

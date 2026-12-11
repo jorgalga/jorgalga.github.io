@@ -2,6 +2,7 @@
 title: "Coltan comes"
 year: 2010
 client: personal-project-mavm
+type: personal
 roles: []
 media:
   - type: "image"

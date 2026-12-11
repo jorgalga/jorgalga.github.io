@@ -2,6 +2,7 @@
 title: "La ciutat dels errors"
 year: 2010
 client: personal-project
+type: personal
 roles: [photography]
 links:
   - label: site

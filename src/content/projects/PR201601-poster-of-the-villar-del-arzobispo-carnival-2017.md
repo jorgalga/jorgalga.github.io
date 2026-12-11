@@ -2,6 +2,7 @@
 title: "Poster of The Villar del Arzobispo Carnival 2017"
 year: 2016
 client: personal-project
+type: personal
 roles: [3d, graphic-design]
 cover:
   image: "/static/thumb-carnaval2017-c.jpg"

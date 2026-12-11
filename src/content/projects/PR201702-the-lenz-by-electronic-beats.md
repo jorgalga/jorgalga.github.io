@@ -2,6 +2,7 @@
 title: "The Lenz by Electronic Beats."
 year: 2017
 client: b-reel
+type: professional
 roles: [android, frontend]
 links:
   - label: site

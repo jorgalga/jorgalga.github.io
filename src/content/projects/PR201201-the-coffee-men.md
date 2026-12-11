@@ -2,6 +2,7 @@
 title: "The Coffee men"
 year: 2012
 client: personal-project
+type: personal
 roles: []
 links:
   - label: site
