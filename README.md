@@ -61,5 +61,7 @@ Si falta un campo, hay uno mal escrito o una imagen no existe, la compilación f
 
 ## Publicación
 
-Pendiente: falta configurar GitHub Actions para publicar `dist/`.
-**No fusionar en `master` hasta entonces**, porque GitHub Pages dejaría de mostrar la web.
+Cada push a `master` compila la web y la publica en GitHub Pages (`.github/workflows/deploy.yml`).
+
+La primera vez hay que cambiar en GitHub **Settings → Pages → Build and deployment → Source** a **GitHub Actions**.
+Hazlo antes de fusionar en `master`.
