@@ -3,6 +3,7 @@ import { z } from 'zod'
 
 /** Roles disponibles y el texto que se muestra en la web. */
 export const ROLES = {
+  game: 'Game development',
   frontend: 'Front-end development',
   fullstack: 'Full-stack development',
   wordpress: 'Wordpress development',

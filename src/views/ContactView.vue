@@ -86,6 +86,7 @@ async function copyEmail() {
 <style scoped>
 .contact {
   max-width: 760px;
+  margin-top: 48px;
 }
 .lead {
   color: var(--muted);
