@@ -14,7 +14,7 @@ import { site } from '../site'
     </div>
     <div class="actions">
       <a class="btn panel" :href="site.contactUrl" target="_blank" rel="noopener">Contact</a>
-      <a class="btn panel secondary" :href="site.cvUrl" target="_blank" rel="noopener">CV</a>
+      <RouterLink class="btn panel secondary" to="/cv">CV</RouterLink>
     </div>
   </footer>
 </template>

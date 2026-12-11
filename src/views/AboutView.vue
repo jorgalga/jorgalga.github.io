@@ -17,12 +17,16 @@ const byId = (ids: string[]) => ids.flatMap((id) => projects.find((p) => p.id ==
   <section class="page studio">
     <h1>About</h1>
     <div class="about panel">
-      <img src="/static/avatar2.jpg" :alt="site.author">
+      <!-- retrato low-poly como el logo; al pasar el ratón (o tocar) se ve la foto -->
+      <div class="avatar" tabindex="0">
+        <img src="/brand/avatar-poly.jpg" :alt="site.author" width="600" height="600">
+        <img class="photo" src="/brand/avatar.jpg" alt="" width="600" height="600">
+      </div>
       <div>
         <h2>{{ site.author }}</h2>
         <p class="job">{{ profile.headline }}</p>
         <p class="meta">{{ profile.keywords.join(' · ') }}</p>
-        <p class="meta">{{ profile.location }} · <a :href="profile.linkedin" target="_blank" rel="noopener">LinkedIn ↗</a></p>
+        <p class="meta">{{ profile.location }} · <a :href="profile.linkedin" target="_blank" rel="noopener">LinkedIn ↗</a> · <RouterLink to="/cv">CV</RouterLink></p>
       </div>
     </div>
 
@@ -106,11 +110,27 @@ const byId = (ids: string[]) => ids.flatMap((id) => projects.find((p) => p.id ==
   align-items: center;
   padding: 32px;
 }
-img {
-  width: 200px;
-  height: auto;
-  filter: grayscale(1) contrast(1.2);
+.avatar {
+  position: relative;
+  flex-shrink: 0;
+  width: 220px;
+  aspect-ratio: 1;
   clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
+}
+.avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.avatar .photo {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.6s ease-in-out;
+}
+.avatar:hover .photo,
+.avatar:focus .photo {
+  opacity: 1;
 }
 .job {
   margin-bottom: 8px;

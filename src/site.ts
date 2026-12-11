@@ -6,5 +6,4 @@ export const site = {
   alias: '@jorgalga',
   email: 'jorgalga83@gmail.com',
   contactUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSfJDn8YDm_Fhzda4x389G9HvnQ4dUmrpxP5fL0__8Cyf-mINA/viewform',
-  cvUrl: 'https://docs.google.com/document/d/1CFnzFMKuqNPjmQVh1hOPp0VI7ZwMVLFW5-FZ5UweLEY/edit?usp=sharing',
 }

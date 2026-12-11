@@ -51,6 +51,11 @@ Descripción en **Markdown**.
 
 Si falta un campo, hay uno mal escrito o una imagen no existe, la compilación falla indicando el fichero.
 
+## CV
+
+La página `#/cv` se genera con los datos de `src/content/profile.json` (los mismos que About).
+Para actualizar el CV basta con editar ese fichero.
+
 ## Estructura
 
 | Carpeta | Contenido |

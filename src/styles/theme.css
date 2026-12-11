@@ -128,8 +128,10 @@ a { color: var(--paper); }
 .btn:focus-visible { --edge: white; }
 
 @media (prefers-reduced-motion: reduce) {
-  /* el slider se anima siempre */
-  *:not(.carousel *), *:not(.carousel *)::before, *:not(.carousel *)::after {
+  /* el slider y el fundido del retrato se animan siempre */
+  *:not(.carousel *, .avatar *),
+  *:not(.carousel *, .avatar *)::before,
+  *:not(.carousel *, .avatar *)::after {
     transition: none !important;
   }
 }
