@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { clients, coverFor, hasDetail } from '../content'
 import { ROLES, type Project } from '../content/schema'
+import CoverPlaceholder from './CoverPlaceholder.vue'
 
 const props = defineProps<{ project: Project }>()
 const emit = defineEmits<{ open: [] }>()
@@ -31,11 +32,7 @@ function onClick(event: MouseEvent) {
         <img class="base" :src="cover.image" alt="" loading="lazy" @error="broken = true">
         <img v-if="cover.hover" class="hover" :src="cover.hover" alt="" loading="lazy">
       </template>
-      <!-- Sin imagen: marco geométrico -->
-      <svg v-else viewBox="0 0 160 100" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0 0 L60 40 M160 0 L100 40 M0 100 L60 60 M160 100 L100 60" />
-        <path d="M75 50 h10 M80 45 v10" />
-      </svg>
+      <CoverPlaceholder v-else class="placeholder" :seed="project.id" />
       <span v-if="project.year" class="year">{{ project.year }}</span>
     </div>
     <div class="body">
@@ -71,20 +68,20 @@ function onClick(event: MouseEvent) {
   clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
 }
 .cover img,
-.cover svg {
+.placeholder {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.cover svg {
-  stroke: var(--line);
-  stroke-width: 1;
-  fill: none;
+/* algo apagado, y a todo color al pasar el ratón, como las fotos */
+.placeholder {
+  filter: saturate(0.55) brightness(0.85);
+  transition: filter 0.3s;
 }
-.cover svg path {
-  vector-effect: non-scaling-stroke;
+.card:hover .placeholder {
+  filter: none;
 }
 .cover img {
   filter: grayscale(1) brightness(0.85);
