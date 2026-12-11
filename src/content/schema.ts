@@ -27,7 +27,8 @@ const media = z.discriminatedUnion('type', [
 
 export const projectSchema = z.strictObject({
   title: z.string().min(1),
-  year: z.number().int(),
+  /** Opcional mientras el proyecto está sin completar */
+  year: z.number().int().optional(),
   /** Clave de clients.json */
   client: z.string(),
   /** Los profesionales salen en Projects; los personales, en Lab */
@@ -56,6 +57,6 @@ export type Project = z.infer<typeof projectSchema> & {
 
 export interface Client {
   name: string
-  logo: string
+  logo?: string
   url?: string
 }

@@ -36,7 +36,7 @@ function onClick(event: MouseEvent) {
         <path d="M0 0 L60 40 M160 0 L100 40 M0 100 L60 60 M160 100 L100 60" />
         <path d="M75 50 h10 M80 45 v10" />
       </svg>
-      <span class="year">{{ project.year }}</span>
+      <span v-if="project.year" class="year">{{ project.year }}</span>
     </div>
     <div class="body">
       <p class="client">{{ client.name }}</p>

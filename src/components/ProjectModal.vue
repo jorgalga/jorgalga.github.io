@@ -29,7 +29,7 @@ onBeforeUnmount(() => document.body.classList.remove('no-scroll'))
           <ProjectMedia v-for="(item, i) in project.media" :key="`${project.id}-${i}`" :item="item" :title="project.title" />
         </div>
         <div class="info">
-          <p class="client">{{ clients[project.client]!.name }} · {{ project.year }}</p>
+          <p class="client">{{ clients[project.client]!.name }}<template v-if="project.year"> · {{ project.year }}</template></p>
           <h2>{{ project.title }}</h2>
           <ul v-if="project.roles.length">
             <li v-for="r in project.roles" :key="r">{{ ROLES[r] }}</li>

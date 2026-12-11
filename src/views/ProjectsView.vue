@@ -25,7 +25,7 @@ const filtered = computed(() => {
   return projects.filter(
     (p) =>
       (!role.value || p.roles.includes(role.value)) &&
-      `${p.title} ${p.year} ${clients[p.client]!.name}`.toLowerCase().includes(query),
+      `${p.title} ${p.year ?? ''} ${clients[p.client]!.name}`.toLowerCase().includes(query),
   )
 })
 

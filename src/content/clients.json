@@ -54,5 +54,11 @@
   "personal-project-council-of-andilla": {
     "name": "Personal project / Council of Andilla",
     "logo": "/static/ctx-freelance.jpg"
+  },
+  "t-systems": {
+    "name": "T-Systems"
+  },
+  "topcon": {
+    "name": "Topcon"
   }
 }
