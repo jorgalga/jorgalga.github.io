@@ -3,10 +3,10 @@ import type { Client, Project } from './schema'
 
 const files = import.meta.glob<Project>('./projects/*.md', { eager: true, import: 'default' })
 
-/** Proyectos publicados, del más reciente al más antiguo. */
+/** Proyectos publicados: primero los fijados, luego del más reciente al más antiguo. */
 export const projects: Project[] = Object.values(files)
   .filter((p) => !p.draft)
-  .sort((a, b) => b.id.localeCompare(a.id))
+  .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.id.localeCompare(a.id))
 
 export const clients: Record<string, Client> = clientData
 
@@ -41,6 +41,7 @@ export function coverFor(project: Project): { image: string; hover?: string } | 
   if (project.cover) return project.cover
   for (const item of project.media) {
     if (item.type === 'image') return { image: item.src }
+    if (item.type === 'video') return { image: item.poster }
     if (item.type === 'youtube') return youtubeThumb(item.id)
     if (item.preview) return youtubeThumb(item.preview)
   }

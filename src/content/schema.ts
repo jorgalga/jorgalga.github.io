@@ -22,6 +22,15 @@ const localFile = z.string().startsWith('/', 'debe ser una ruta dentro de public
 
 const media = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('image'), src: localFile, alt: z.string().optional() }),
+  /** Vídeo propio (MP4 en public/), p. ej. un reel vertical */
+  z.strictObject({
+    type: z.literal('video'),
+    src: localFile,
+    poster: localFile,
+    caption: z.string().optional(),
+    /** Dónde está publicado (p. ej. Instagram) */
+    link: url.optional(),
+  }),
   z.strictObject({ type: z.literal('youtube'), id: z.string(), start: z.number().int().optional() }),
   z.strictObject({
     type: z.literal('youtube-playlist'),
@@ -45,6 +54,8 @@ export const projectSchema = z.strictObject({
   roles: z.array(z.enum(Object.keys(ROLES) as [Role, ...Role[]])).default([]),
   /** Aclaración bajo el título, p. ej. "Not Active" */
   note: z.string().optional(),
+  /** Sale al principio de su lista, sin importar el año */
+  pinned: z.boolean().default(false),
   /** Los borradores no se publican */
   draft: z.boolean().default(false),
   links: z.array(z.strictObject({ label: z.string(), url })).default([]),

@@ -28,7 +28,7 @@ onBeforeUnmount(() => document.body.classList.remove('no-scroll'))
       <!-- Todo hace scroll junto, recortado con las mismas esquinas que el marco -->
       <div class="scroll">
         <div v-if="project.media.length" class="media">
-          <MediaCarousel v-if="project.media.length > 1" :items="project.media" :title="project.title" />
+          <MediaCarousel v-if="project.media.length > 1 || project.media[0]?.type === 'video'" :items="project.media" :title="project.title" />
           <ProjectMedia v-else :item="project.media[0]!" :title="project.title" />
         </div>
         <div class="info" :class="{ 'text-only': !project.media.length }">

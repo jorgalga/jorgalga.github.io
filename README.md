@@ -28,6 +28,7 @@ type: studio                  # studio (trabajo nuevo, sale en la portada),
 roles: [frontend, 3d]         # ver ROLES en src/content/schema.ts
 note: "Not Active"            # opcional
 draft: false                  # true para no publicarlo
+pinned: false                 # true para que salga el primero de su lista
 links:
   - label: site
     url: "https://example.com"
@@ -38,6 +39,11 @@ media:
   - type: image
     src: "/static/mi-foto.jpg"
     alt: "Descripción de la foto"
+  - type: video                # vídeo propio, p. ej. un reel vertical (MP4 H.264 en public/)
+    src: "/static/reels/mi-reel.mp4"
+    poster: "/static/reels/mi-reel.jpg"
+    caption: "Texto bajo el vídeo"       # opcional
+    link: "https://www.instagram.com/p/..."   # opcional: sale como «View on Instagram»
   - type: youtube
     id: "dQw4w9WgXcQ"
     start: 30                 # opcional, en segundos

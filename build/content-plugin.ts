@@ -41,7 +41,7 @@ export function projectContent(): Plugin {
       const files = [
         data.cover?.image,
         data.cover?.hover,
-        ...data.media.map((m) => (m.type === 'image' ? m.src : undefined)),
+        ...data.media.flatMap((m) => (m.type === 'image' ? [m.src] : m.type === 'video' ? [m.src, m.poster] : [])),
       ]
       for (const path of files) {
         if (path && !existsSync(resolve(root, 'public' + path))) fail(`no existe public${path}`)

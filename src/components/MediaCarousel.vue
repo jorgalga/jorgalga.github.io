@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import type { Media } from '../content/schema'
 import ProjectMedia from './ProjectMedia.vue'
 
@@ -7,6 +7,13 @@ const props = defineProps<{ items: Media[]; title: string }>()
 
 const track = useTemplateRef('track')
 const current = ref(0)
+// reels verticales: el slider es más alto y cada uno lleva su texto
+const reels = computed(() => props.items.some((m) => m.type === 'video'))
+
+// al pasar a otro, el que estaba sonando se pausa
+watch(current, () => {
+  track.value?.querySelectorAll('video').forEach((video) => video.pause())
+})
 
 const DURATION = 600
 let frame = 0
@@ -54,7 +61,7 @@ onBeforeUnmount(() => {
 <template>
   <div class="carousel" role="group" aria-roledescription="carousel" :aria-label="title">
     <div class="viewport">
-      <div ref="track" class="track" @scroll.passive="onScroll">
+      <div ref="track" class="track" :class="{ reels }" @scroll.passive="onScroll">
         <div
           v-for="(item, i) in items"
           :key="i"
@@ -63,8 +70,15 @@ onBeforeUnmount(() => {
           :aria-label="`${i + 1} / ${items.length}`"
           :inert="i !== current"
         >
-          <!-- el vídeo solo existe mientras se ve, así deja de sonar al pasar -->
-          <ProjectMedia v-if="item.type === 'image' || i === current" :item="item" :title="title" />
+          <figure v-if="item.type === 'video'" class="reel">
+            <video :src="item.src" :poster="item.poster" controls playsinline preload="none"></video>
+            <figcaption v-if="item.caption || item.link">
+              <span v-if="item.caption">{{ item.caption }}</span>
+              <a v-if="item.link" :href="item.link" target="_blank" rel="noopener">View on Instagram ↗</a>
+            </figcaption>
+          </figure>
+          <!-- el vídeo de YouTube solo existe mientras se ve, así deja de sonar al pasar -->
+          <ProjectMedia v-else-if="item.type === 'image' || i === current" :item="item" :title="title" />
         </div>
       </div>
       <button class="arrow prev btn panel" aria-label="Previous" :disabled="current === 0" @click="goTo(current - 1)">‹</button>
@@ -99,6 +113,51 @@ onBeforeUnmount(() => {
   overflow-y: hidden;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
+}
+.track.reels {
+  aspect-ratio: auto;
+  height: min(76vh, 680px);
+  max-height: none;
+}
+.reel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: min(100%, 520px);
+  height: 100%;
+  margin: 0;
+  padding: 20px 24px;
+}
+.reel video {
+  flex: 1 1 0;
+  min-height: 0;
+  max-width: 100%;
+  aspect-ratio: 9 / 16;
+  background: black;
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+}
+.reel figcaption {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  height: 8.6em;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+/* el texto largo se desplaza dentro de su hueco; el enlace siempre se ve */
+.reel figcaption span {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.reel figcaption a {
+  flex: none;
+  font-weight: 700;
 }
 .slide {
   display: flex;
