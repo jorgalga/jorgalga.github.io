@@ -2,6 +2,7 @@
 import { nextTick, onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue'
 import { clients } from '../content'
 import { ROLES, type Project } from '../content/schema'
+import MediaCarousel from './MediaCarousel.vue'
 import ProjectMedia from './ProjectMedia.vue'
 
 const props = defineProps<{ project?: Project }>()
@@ -22,13 +23,15 @@ onBeforeUnmount(() => document.body.classList.remove('no-scroll'))
 
 <template>
   <dialog ref="dialog" :aria-label="project?.title" @cancel.prevent="emit('close')" @click.self="emit('close')">
-    <div v-if="project" class="frame panel">
+    <div v-if="project" :key="project.id" class="frame panel">
       <button class="close btn panel" aria-label="Close" @click="emit('close')">✕</button>
-      <div class="layout" :class="{ 'text-only': !project.media.length }">
+      <!-- Todo hace scroll junto, recortado con las mismas esquinas que el marco -->
+      <div class="scroll">
         <div v-if="project.media.length" class="media">
-          <ProjectMedia v-for="(item, i) in project.media" :key="`${project.id}-${i}`" :item="item" :title="project.title" />
+          <MediaCarousel v-if="project.media.length > 1" :items="project.media" :title="project.title" />
+          <ProjectMedia v-else :item="project.media[0]!" :title="project.title" />
         </div>
-        <div class="info">
+        <div class="info" :class="{ 'text-only': !project.media.length }">
           <p class="client">{{ clients[project.client]!.name }}<template v-if="project.year"> · {{ project.year }}</template></p>
           <h2>{{ project.title }}</h2>
           <ul v-if="project.roles.length">
@@ -36,7 +39,7 @@ onBeforeUnmount(() => document.body.classList.remove('no-scroll'))
           </ul>
           <p v-if="project.note"><i>{{ project.note }}</i></p>
           <div class="description" v-html="project.html"></div>
-          <div class="links">
+          <div v-if="project.links.length" class="links">
             <a v-for="link in project.links" :key="link.url" class="btn panel" :href="link.url" target="_blank" rel="noopener">{{ link.label }} ↗</a>
           </div>
         </div>
@@ -47,12 +50,14 @@ onBeforeUnmount(() => document.body.classList.remove('no-scroll'))
 
 <style scoped>
 dialog {
-  width: min(1120px, 100% - 24px);
+  /* en pantallas bajas se estrecha para que el vídeo quepa entero */
+  width: min(920px, 100% - 24px, 135vh);
+  min-width: min(560px, 100% - 24px);
   max-width: none;
-  height: min(760px, 100% - 24px);
   max-height: none;
   padding: 0;
   border: 0;
+  overflow: visible;
   background: transparent;
   color: var(--paper);
 }
@@ -62,41 +67,47 @@ dialog::backdrop {
 .frame {
   --cut: 22px;
   --edge: var(--steel);
-  height: 100%;
-  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  padding: 1.5px;
+}
+.scroll {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--steel) transparent;
+  clip-path: polygon(
+    21px 0, calc(100% - 21px) 0, 100% 21px, 100% calc(100% - 21px),
+    calc(100% - 21px) 100%, 21px 100%, 0 calc(100% - 21px), 0 21px
+  );
 }
 .close {
   --cut: 7px;
   position: absolute;
-  top: 10px;
-  right: 10px;
+  top: 12px;
+  right: 20px;
   z-index: 2;
   min-height: 36px;
   padding: 0 12px;
 }
-.layout {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr);
-  gap: 24px;
-  height: 100%;
-}
-.layout.text-only {
-  grid-template-columns: minmax(0, 1fr);
-}
-.media,
-.info {
-  overflow-y: auto;
+/* recibe el foco al abrir: basta con el borde blanco de .btn, sin el recuadro */
+.close:focus-visible {
+  outline: none;
 }
 .media {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+  background: var(--ink);
+  border-bottom: 3px solid var(--red);
 }
 .info {
-  padding: 40px 8px 8px 0;
+  padding: 24px 32px 32px;
+}
+.info.text-only {
+  padding-top: 64px;
 }
 .client {
+  margin-bottom: 8px;
   color: #6c8fa3;
   font-size: 0.75rem;
   font-weight: 600;
@@ -119,6 +130,9 @@ li {
   font-size: 0.92rem;
   overflow-wrap: break-word;
 }
+.description :deep(:last-child) {
+  margin-bottom: 0;
+}
 .description :deep(a) {
   color: #8db4ca;
 }
@@ -126,22 +140,11 @@ li {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+  margin-top: 20px;
 }
-@media (max-width: 760px) {
-  .layout,
-  .layout.text-only {
-    display: block;
-    overflow-y: auto;
-  }
-  .media,
+@media (max-width: 600px) {
   .info {
-    overflow: visible;
-  }
-  .media {
-    padding-top: 40px;
-  }
-  .info {
-    padding-top: 24px;
+    padding: 20px;
   }
 }
 </style>

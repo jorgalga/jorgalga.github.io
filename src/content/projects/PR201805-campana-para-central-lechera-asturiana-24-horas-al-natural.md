@@ -4,9 +4,7 @@ year: 2018
 client: ogilvy-and-mather
 type: professional
 roles: [frontend]
-links:
-  - label: site
-    url: "http://ggworks-reel.com/promocion24horasalnatural/#/"
+# enlace retirado (el dominio no existe): http://ggworks-reel.com/promocion24horasalnatural/#/
 cover:
   image: "/static/thumb-cla-c.png"
   hover: "/static/thumb-cla.png"

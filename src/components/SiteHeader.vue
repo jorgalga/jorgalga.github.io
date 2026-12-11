@@ -6,8 +6,8 @@ import { site } from '../site'
 const route = useRoute()
 const links = [
   { to: '/', label: 'Home', active: () => route.path === '/' },
-  { to: '/projects', label: 'Projects', active: () => sectionOf(route) === 'projects' },
-  { to: '/studio', label: 'Studio', active: () => route.path === '/studio' },
+  { to: '/studio', label: 'Studio', active: () => sectionOf(route) === 'studio' },
+  { to: '/about', label: 'About', active: () => route.path === '/about' },
 ]
 </script>
 

@@ -27,6 +27,9 @@ img {
   display: block;
   width: 100%;
   height: auto;
+  /* los carteles verticales se ven enteros sin esconder el título */
+  max-height: 62vh;
+  object-fit: contain;
 }
 iframe {
   display: block;

@@ -1,25 +1,28 @@
 import { createRouter, createWebHashHistory, type RouteLocationNormalized } from 'vue-router'
 import { findProject, sectionOfProject, type Section } from './content'
+import AboutView from './views/AboutView.vue'
 import HomeView from './views/HomeView.vue'
 import ProjectsView from './views/ProjectsView.vue'
-import StudioView from './views/StudioView.vue'
 
 /** Lista a la que pertenece una ruta: la propia lista o la del proyecto abierto. */
 export function sectionOf(route: RouteLocationNormalized): Section | undefined {
-  if (route.path === '/projects') return 'projects'
+  if (route.path === '/studio') return 'studio'
+  if (route.path === '/portfolio') return 'portfolio'
   if (route.path === '/lab') return 'lab'
   const project = route.params.slug ? findProject(String(route.params.slug)) : undefined
   if (project) return sectionOfProject(project)
-  return route.params.slug ? 'projects' : undefined
+  return route.params.slug ? 'studio' : undefined
 }
 
 export const router = createRouter({
   history: createWebHashHistory(),
   routes: [
     { path: '/', component: HomeView },
-    { path: '/projects', component: ProjectsView },
+    { path: '/studio', component: ProjectsView },
+    { path: '/portfolio', component: ProjectsView },
     { path: '/lab', component: ProjectsView },
-    { path: '/studio', component: StudioView },
+    { path: '/about', component: AboutView },
+    { path: '/projects', redirect: '/portfolio' },
     // Detalle de un proyecto: se abre sobre su lista (mantiene las URLs antiguas)
     { path: '/:slug', component: ProjectsView, props: true },
   ],

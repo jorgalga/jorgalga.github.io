@@ -22,7 +22,12 @@ const localFile = z.string().startsWith('/', 'debe ser una ruta dentro de public
 const media = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('image'), src: localFile, alt: z.string().optional() }),
   z.strictObject({ type: z.literal('youtube'), id: z.string(), start: z.number().int().optional() }),
-  z.strictObject({ type: z.literal('youtube-playlist'), list: z.string() }),
+  z.strictObject({
+    type: z.literal('youtube-playlist'),
+    list: z.string(),
+    /** id de un vídeo de la lista, para la miniatura de la tarjeta */
+    preview: z.string().optional(),
+  }),
 ])
 
 export const projectSchema = z.strictObject({
@@ -31,8 +36,11 @@ export const projectSchema = z.strictObject({
   year: z.number().int().optional(),
   /** Clave de clients.json */
   client: z.string(),
-  /** Los profesionales salen en Projects; los personales, en Lab */
-  type: z.enum(['professional', 'personal']),
+  /**
+   * studio: trabajo nuevo, lo único que sale en la portada.
+   * professional: trabajo anterior (Portfolio). personal: Lab.
+   */
+  type: z.enum(['studio', 'professional', 'personal']),
   roles: z.array(z.enum(Object.keys(ROLES) as [Role, ...Role[]])).default([]),
   /** Aclaración bajo el título, p. ej. "Not Active" */
   note: z.string().optional(),

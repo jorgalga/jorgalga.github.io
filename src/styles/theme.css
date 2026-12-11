@@ -128,7 +128,8 @@ a { color: var(--paper); }
 .btn:focus-visible { --edge: white; }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  /* el slider se anima siempre */
+  *:not(.carousel *), *:not(.carousel *)::before, *:not(.carousel *)::after {
     transition: none !important;
   }
 }

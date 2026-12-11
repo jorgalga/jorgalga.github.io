@@ -7,7 +7,10 @@ import { site } from '../site'
     <div>
       <h2>Have an idea?</h2>
       <p>If you need some development, feel free to contact me: <a :href="`mailto:${site.email}`">{{ site.email }}</a></p>
-      <RouterLink class="lab" to="/lab">Lab · personal projects</RouterLink>
+      <nav class="archive" aria-label="Archive">
+        <RouterLink to="/portfolio">Portfolio · past work</RouterLink>
+        <RouterLink to="/lab">Lab · personal projects</RouterLink>
+      </nav>
     </div>
     <div class="actions">
       <a class="btn panel" :href="site.contactUrl" target="_blank" rel="noopener">Contact</a>
@@ -31,11 +34,15 @@ p {
   margin: 0;
   color: var(--muted);
 }
-.lab {
-  display: inline-block;
+.archive {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
   margin-top: 12px;
-  color: var(--muted);
   font-size: 0.8rem;
+}
+.archive a {
+  color: var(--muted);
 }
 .actions {
   display: flex;

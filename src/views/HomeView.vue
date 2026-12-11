@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
+import ComingSoon from '../components/ComingSoon.vue'
 import IntroVideo from '../components/IntroVideo.vue'
 import ProjectGrid from '../components/ProjectGrid.vue'
 import { projectsIn } from '../content'
 import { site } from '../site'
 
 const router = useRouter()
-const projects = projectsIn.projects
+// En la portada solo sale el trabajo nuevo del estudio
+const projects = projectsIn.studio
 const latest = projects.slice(0, 6)
 </script>
 
@@ -25,8 +27,8 @@ const latest = projects.slice(0, 6)
           </h1>
           <p>{{ site.tagline }}</p>
           <div class="actions">
-            <RouterLink class="btn panel" to="/projects">View projects</RouterLink>
-            <RouterLink class="btn panel secondary" to="/studio">The studio</RouterLink>
+            <RouterLink class="btn panel" to="/studio">The studio</RouterLink>
+            <RouterLink class="btn panel secondary" to="/about">About</RouterLink>
           </div>
         </div>
       </div>
@@ -34,9 +36,12 @@ const latest = projects.slice(0, 6)
   </section>
 
   <section class="page latest">
-    <h2 class="label">Latest projects</h2>
-    <ProjectGrid :projects="latest" @open="(slug) => router.push(`/${slug}`)" />
-    <p class="more"><RouterLink class="btn panel secondary" to="/projects">All {{ projects.length }} projects</RouterLink></p>
+    <h2 class="label">From the studio</h2>
+    <ComingSoon v-if="!projects.length" />
+    <ProjectGrid v-else :projects="latest" @open="(slug) => router.push(`/${slug}`)" />
+    <p v-if="projects.length > latest.length" class="more">
+      <RouterLink class="btn panel secondary" to="/studio">All {{ projects.length }} projects</RouterLink>
+    </p>
   </section>
 </template>
 

@@ -17,3 +17,7 @@ media:
     id: "Fv6rrRQ_sPE"
     start: 394
 ---
+
+Interactive *Spymap* for the German Spy Museum in Berlin: a touch panel drives a laser projection of more than 14 m², giving a geographical overview of the hotspots of intelligence activity in the city.
+
+Part of the museum's multimedia exhibition, with Ars Electronica Solutions.

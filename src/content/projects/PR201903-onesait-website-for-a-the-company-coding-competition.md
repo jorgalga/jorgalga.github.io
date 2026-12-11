@@ -4,7 +4,5 @@ year: 2019
 client: freelancer
 type: professional
 roles: [frontend, wordpress]
-links:
-  - label: site
-    url: "https://www.onesaitplatformrevolution.com/#/"
+# enlace retirado (el dominio no existe): https://www.onesaitplatformrevolution.com/#/
 ---

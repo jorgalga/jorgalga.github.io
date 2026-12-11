@@ -23,7 +23,8 @@ Se ordenan por la primera parte, del más reciente al más antiguo.
 title: "Mi proyecto"
 year: 2026
 client: freelancer            # clave de src/content/clients.json
-type: professional            # professional (sale en Projects) o personal (sale en Lab)
+type: studio                  # studio (trabajo nuevo, sale en la portada),
+                              # professional (Portfolio) o personal (Lab)
 roles: [frontend, 3d]         # ver ROLES en src/content/schema.ts
 note: "Not Active"            # opcional
 draft: false                  # true para no publicarlo
@@ -42,6 +43,7 @@ media:
     start: 30                 # opcional, en segundos
   - type: youtube-playlist
     list: "PL..."
+    preview: "dQw4w9WgXcQ"    # opcional: vídeo de la lista que se usa de miniatura
 ---
 
 Descripción en **Markdown**.
@@ -53,7 +55,7 @@ Si falta un campo, hay uno mal escrito o una imagen no existe, la compilación f
 
 | Carpeta | Contenido |
 |---|---|
-| `src/content/` | Proyectos, clientes, estudios y el modelo de datos |
+| `src/content/` | Proyectos, clientes, perfil (About) y el modelo de datos |
 | `src/components/`, `src/views/` | Interfaz |
 | `src/intro/` | Animación de la portada (three.js) |
 | `build/` | Plugin de Vite que lee y valida los proyectos |

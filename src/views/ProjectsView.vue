@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import ComingSoon from '../components/ComingSoon.vue'
 import ProjectGrid from '../components/ProjectGrid.vue'
 import ProjectModal from '../components/ProjectModal.vue'
 import { clients, findProject, hasDetail, projectsIn } from '../content'
@@ -10,8 +11,13 @@ import { sectionOf } from '../router'
 const props = defineProps<{ slug?: string }>()
 const router = useRouter()
 
-// La vista sirve para Projects y para Lab
-const section = sectionOf(useRoute()) ?? 'projects'
+// La misma vista sirve para Studio, Portfolio y Lab
+const PAGES = {
+  studio: { title: 'Studio', intro: 'New work from GeeGee Works Studios.' },
+  portfolio: { title: 'Portfolio', intro: 'Past professional work.' },
+  lab: { title: 'Lab', intro: 'Personal projects, experiments and student work.' },
+}
+const section = sectionOf(useRoute()) ?? 'studio'
 const projects = projectsIn[section]
 
 const search = ref('')
@@ -37,24 +43,27 @@ const selected = computed(() => {
 
 <template>
   <section class="page projects">
-    <h1>{{ section === 'lab' ? 'Lab' : 'Projects' }}</h1>
-    <p v-if="section === 'lab'" class="intro">Personal projects, experiments and student work.</p>
-    <div class="search panel">
-      <input v-model="search" type="search" placeholder="Search by title, year or client" aria-label="Search projects">
-    </div>
-    <div class="filters" role="group" aria-label="Filter by role">
-      <button class="chip panel" :aria-pressed="!role" @click="role = undefined">All</button>
-      <button
-        v-for="r in roles"
-        :key="r"
-        class="chip panel"
-        :aria-pressed="role === r"
-        @click="role = role === r ? undefined : r"
-      >{{ ROLES[r] }}</button>
-    </div>
-    <p class="count" aria-live="polite">{{ filtered.length }} / {{ projects.length }}</p>
-    <ProjectGrid :projects="filtered" @open="(s) => router.push(`/${s}`)" />
-    <p v-if="!filtered.length">No projects match your search.</p>
+    <h1>{{ PAGES[section].title }}</h1>
+    <p class="intro">{{ PAGES[section].intro }}</p>
+    <ComingSoon v-if="!projects.length" />
+    <template v-else>
+      <div class="search panel">
+        <input v-model="search" type="search" placeholder="Search by title, year or client" aria-label="Search projects">
+      </div>
+      <div class="filters" role="group" aria-label="Filter by role">
+        <button class="chip panel" :aria-pressed="!role" @click="role = undefined">All</button>
+        <button
+          v-for="r in roles"
+          :key="r"
+          class="chip panel"
+          :aria-pressed="role === r"
+          @click="role = role === r ? undefined : r"
+        >{{ ROLES[r] }}</button>
+      </div>
+      <p class="count" aria-live="polite">{{ filtered.length }} / {{ projects.length }}</p>
+      <ProjectGrid :projects="filtered" @open="(s) => router.push(`/${s}`)" />
+      <p v-if="!filtered.length">No projects match your search.</p>
+    </template>
     <ProjectModal :project="selected" @close="router.push(`/${section}`)" />
   </section>
 </template>

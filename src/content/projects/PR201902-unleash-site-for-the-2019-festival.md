@@ -4,9 +4,7 @@ year: 2019
 client: freelancer
 type: professional
 roles: [frontend]
-links:
-  - label: site
-    url: "https://weunleash.com/#/"
+# enlace retirado (el dominio redirige a una web ajena): https://weunleash.com/#/
 cover:
   image: "/static/thumb-unleash-c.jpg"
   hover: "/static/thumb-unleash.jpg"

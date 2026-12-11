@@ -1,0 +1,195 @@
+{
+  "headline": "Senior 3D & Spatial AI Engineer",
+  "keywords": [
+    "WebGL / Three.js",
+    "Point Clouds",
+    "Full-Stack Architecture"
+  ],
+  "location": "Valencia, Spain",
+  "linkedin": "https://www.linkedin.com/in/jorge-g%C3%A1lvez-gabarda-3393bb4b/",
+  "summary": [
+    "Software engineer with 15+ years of experience at the intersection of real-time 3D visualization, spatial computing, and full-stack web architecture.",
+    "My background blends computer engineering (UPV) with audiovisual communication and visual arts, including the Interface Cultures program in Linz and time at Ars Electronica, shaping how I bridge technical architecture with visual craft and interactive UX.",
+    "Currently at Topcon Mirage Technologies, I build browser-based 3D visualization and spatial data solutions. My focus is turning complex spatial captures (point clouds, 3D reconstructions, and AI-assisted pipelines) into responsive, queryable, and production-ready web products."
+  ],
+  "focus": [
+    {
+      "title": "Real-Time 3D & Graphics",
+      "text": "WebGL, Three.js, custom shaders, spatial indexing, and high-performance browser rendering for massive point clouds and 3D scenes."
+    },
+    {
+      "title": "Spatial AI & 3D Pipelines",
+      "text": "3D reconstruction workflows, depth and segmentation priors, geometry extraction, and AI-assisted data processing."
+    },
+    {
+      "title": "Full-Stack Architecture & Tooling",
+      "text": "TypeScript/JavaScript, modular frontend/backend systems, and custom tooling and pipelines for real-time 3D and engine workflows."
+    }
+  ],
+  "experience": [
+    {
+      "company": "Topcon Mirage Technologies",
+      "role": "Software Engineer",
+      "period": "Apr 2023 – Present",
+      "location": "Valencia",
+      "description": "Browser-based 3D visualization and systems for spatial data, point clouds and 3D reconstructions.",
+      "highlights": [
+        "Design and evolution of web architectures and 3D viewers focused on client-side performance, real-time spatial interaction and scalability.",
+        "Integration of spatial and AI processing pipelines with web interfaces and tools for the product workflow.",
+        "Bridging interactive visualization, geometric and spatial representation, and full-stack architecture."
+      ],
+      "projects": [
+        "PR202601"
+      ]
+    },
+    {
+      "company": "T-Systems Iberia",
+      "role": "Web Developer",
+      "period": "Sep 2020 – Apr 2023",
+      "location": "Barcelona",
+      "description": "Front-end development for interactive campaigns and web platforms, combining interface, animation and graphic/3D pieces.",
+      "highlights": [
+        "HTML5, CSS, JavaScript, Vue.js, Three.js and build tooling, alongside web and CMS integrations."
+      ],
+      "projects": [
+        "PR202301"
+      ]
+    },
+    {
+      "company": "GeeGee Works Studios",
+      "role": "Freelance Front-end Developer",
+      "period": "Jan 2018 – Dec 2020",
+      "description": "Design and development of interactive experiences, real-time graphics and custom technology prototypes.",
+      "highlights": [
+        "Interactive web and graphics with WebGL, Three.js, Canvas, WebVR, WebAudio API, JavaScript, Vue.js and Node.js.",
+        "Prototyping with creative frameworks and engines (openFrameworks, Processing, C++, Unity, Unreal) and interactive hardware (Arduino, sensors)."
+      ],
+      "projects": [
+        "PR202001",
+        "PR201903",
+        "PR201902",
+        "PR201901"
+      ]
+    },
+    {
+      "company": "Ogilvy",
+      "role": "Front-end Developer",
+      "period": "Aug 2017 – Dec 2018",
+      "location": "Madrid",
+      "description": "Front-end development for interactive campaigns and web platforms, combining interface, animation and graphic/3D pieces.",
+      "highlights": [
+        "HTML5, CSS, JavaScript, Vue.js, Three.js and build tooling, alongside web and CMS integrations."
+      ],
+      "projects": [
+        "PR201805",
+        "PR201803",
+        "PR201802",
+        "PR201801b",
+        "PR201801",
+        "PR201705"
+      ]
+    },
+    {
+      "company": "B-Reel",
+      "role": "Front End Developer",
+      "period": "May 2016 – Jul 2017",
+      "location": "Barcelona",
+      "description": "Front-end development and interactive web experiences focused on real-time graphics, animation and visual detail.",
+      "highlights": [
+        "Interactive pieces with WebGL, Three.js, Canvas, WebVR and modern JavaScript in demanding production environments."
+      ],
+      "projects": [
+        "PR201704",
+        "PR201703",
+        "PR201702",
+        "PR201602"
+      ]
+    },
+    {
+      "company": "Oberta Publishing (UOC)",
+      "role": "Front End Developer",
+      "period": "Jun 2015 – May 2016",
+      "location": "Barcelona",
+      "description": "Front-end development of interactive educational content.",
+      "highlights": [
+        "HTML5, CSS3, JavaScript, WordPress, Moodle, SCORM, Bootstrap and Git."
+      ],
+      "projects": [
+        "PR201505",
+        "PR201504"
+      ]
+    },
+    {
+      "company": "GeeGee Works Studios",
+      "role": "Freelance Software Engineer",
+      "period": "Sep 2014 – Dec 2015",
+      "location": "Barcelona",
+      "description": "Interactive solutions, technology prototypes and custom graphic pieces.",
+      "highlights": [
+        "Creative and graphics frameworks (C++, openFrameworks, Cinder, Processing, Java), integrated with hardware and sensors (Arduino, Raspberry Pi).",
+        "Interactive web and multimedia development, with a background in 3D modeling and visual editing (Blender)."
+      ],
+      "projects": [
+        "PR201501"
+      ]
+    },
+    {
+      "company": "Ars Electronica Linz GmbH",
+      "role": "Software Engineer",
+      "period": "Oct 2013 – Aug 2014",
+      "location": "Linz, Austria",
+      "description": "Creative software engineering for interactive projects and installations.",
+      "highlights": [
+        "C++ (openFrameworks), C#, Java (Processing), touch interfaces, protocols such as OSC, web technologies and Linux scripting."
+      ],
+      "projects": [
+        "PR201503",
+        "PR201502",
+        "PR201402",
+        "PR201401",
+        "PR201306"
+      ]
+    }
+  ],
+  "education": [
+    {
+      "period": "2012 – 2013",
+      "title": "Interface Cultures Master Program",
+      "place": "Kunstuniversität Linz (Austria)"
+    },
+    {
+      "period": "2011 – 2015",
+      "title": "Degree in Audiovisual Communication",
+      "place": "Universitat Oberta de Catalunya"
+    },
+    {
+      "period": "2009",
+      "title": "Master in Visual Arts and Multimedia",
+      "place": "Universitat Politècnica de València"
+    },
+    {
+      "period": "2003 – 2009",
+      "title": "Technical Computer Engineering (Management), Multimedia",
+      "place": "Universitat Politècnica de València"
+    }
+  ],
+  "skills": [
+    "Software infrastructure",
+    "Software design",
+    "Point clouds"
+  ],
+  "languages": [
+    {
+      "name": "Spanish",
+      "level": "Native"
+    },
+    {
+      "name": "Catalan",
+      "level": "Native"
+    },
+    {
+      "name": "English",
+      "level": "Full professional"
+    }
+  ]
+}

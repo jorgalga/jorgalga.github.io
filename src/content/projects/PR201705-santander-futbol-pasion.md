@@ -6,3 +6,5 @@ type: professional
 roles: [frontend]
 note: "Not Active"
 ---
+
+Online competition for football fans sponsored by Banco Santander and created by Ogilvy & Mather Madrid. Earlier editions set Guinness records for participation.

@@ -4,7 +4,5 @@ year: 2019
 client: freelancer
 type: professional
 roles: [frontend]
-links:
-  - label: site
-    url: "http://davidsanzsoblechero.com/cla/#/"
+# enlace retirado (el dominio no existe): http://davidsanzsoblechero.com/cla/#/
 ---

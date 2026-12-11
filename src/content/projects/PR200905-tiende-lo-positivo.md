@@ -7,4 +7,5 @@ roles: []
 media:
   - type: "youtube-playlist"
     list: "PLAB3001A218EEF944"
+    preview: "9ct4CgfOWKM"
 ---

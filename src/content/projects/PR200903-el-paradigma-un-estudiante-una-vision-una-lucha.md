@@ -7,6 +7,7 @@ roles: []
 media:
   - type: "youtube-playlist"
     list: "PLB70C5BF8A7EFDBF6"
+    preview: "apElaOvdHYs"
 ---
 
 El mundo actual es testigo de una lucha sin cuartel entre dos realidades enfrentadas. De un lado, las sociedades ricas viven ancladas en un modelo económico irracional generador de hambre y pobreza; del otro, millones de personas sufren las penosas consecuencias ese modelo.

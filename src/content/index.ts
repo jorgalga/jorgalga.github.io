@@ -10,27 +10,43 @@ export const projects: Project[] = Object.values(files)
 
 export const clients: Record<string, Client> = clientData
 
-export type Section = 'projects' | 'lab'
+export type Section = 'studio' | 'portfolio' | 'lab'
 
-export const projectsIn: Record<Section, Project[]> = {
-  projects: projects.filter((p) => p.type === 'professional'),
-  lab: projects.filter((p) => p.type === 'personal'),
+const SECTION_OF_TYPE: Record<Project['type'], Section> = {
+  studio: 'studio',
+  professional: 'portfolio',
+  personal: 'lab',
 }
 
 export function sectionOfProject(project: Project): Section {
-  return project.type === 'personal' ? 'lab' : 'projects'
+  return SECTION_OF_TYPE[project.type]
+}
+
+const inSection = (section: Section) => projects.filter((p) => sectionOfProject(p) === section)
+
+export const projectsIn: Record<Section, Project[]> = {
+  studio: inSection('studio'),
+  portfolio: inSection('portfolio'),
+  lab: inSection('lab'),
 }
 
 export function hasDetail(project: Project): boolean {
   return project.media.length > 0 || project.html !== ''
 }
 
-/** Imagen de la tarjeta: la miniatura o, si no hay, la primera foto o vídeo. */
+const youtubeThumb = (id: string) => ({ image: `https://i.ytimg.com/vi/${id}/hqdefault.jpg` })
+
+/** Imagen de la tarjeta: la miniatura o, si no hay, la primera foto o vídeo (también enlazado). */
 export function coverFor(project: Project): { image: string; hover?: string } | undefined {
   if (project.cover) return project.cover
   for (const item of project.media) {
     if (item.type === 'image') return { image: item.src }
-    if (item.type === 'youtube') return { image: `https://i.ytimg.com/vi/${item.id}/hqdefault.jpg` }
+    if (item.type === 'youtube') return youtubeThumb(item.id)
+    if (item.preview) return youtubeThumb(item.preview)
+  }
+  for (const { url } of project.links) {
+    const id = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{11})/)?.[1]
+    if (id) return youtubeThumb(id)
   }
 }
 
