@@ -1,1 +1,64 @@
-# jorgalgaworks.github.io
+# jorgalga.github.io
+
+Portfolio personal. Vue 3 + TypeScript + Vite.
+
+## Arrancar en local
+
+Necesita Node.js 22.12 o superior.
+
+```bash
+npm install
+npm run dev       # http://localhost:5173
+npm run build     # comprueba tipos y genera dist/
+npm run preview   # sirve dist/
+```
+
+## Añadir un proyecto
+
+Crea un fichero en `src/content/projects/` llamado `PR<año><número>-<nombre-en-la-url>.md`.
+Se ordenan por la primera parte, del más reciente al más antiguo.
+
+```markdown
+---
+title: "Mi proyecto"
+year: 2026
+client: freelancer            # clave de src/content/clients.json
+roles: [frontend, 3d]         # ver ROLES en src/content/schema.ts
+note: "Not Active"            # opcional
+draft: false                  # true para no publicarlo
+links:
+  - label: site
+    url: "https://example.com"
+cover:                        # opcional; ficheros dentro de public/
+  image: "/static/mi-miniatura-c.jpg"
+  hover: "/static/mi-miniatura.jpg"
+media:
+  - type: image
+    src: "/static/mi-foto.jpg"
+    alt: "Descripción de la foto"
+  - type: youtube
+    id: "dQw4w9WgXcQ"
+    start: 30                 # opcional, en segundos
+  - type: youtube-playlist
+    list: "PL..."
+---
+
+Descripción en **Markdown**.
+```
+
+Si falta un campo, hay uno mal escrito o una imagen no existe, la compilación falla indicando el fichero.
+
+## Estructura
+
+| Carpeta | Contenido |
+|---|---|
+| `src/content/` | Proyectos, clientes, estudios y el modelo de datos |
+| `src/components/`, `src/views/` | Interfaz |
+| `src/intro/` | Animación de la portada (three.js) |
+| `build/` | Plugin de Vite que lee y valida los proyectos |
+| `public/` | Ficheros que se publican tal cual (imágenes, vídeo, webs antiguas) |
+
+## Publicación
+
+Pendiente: falta configurar GitHub Actions para publicar `dist/`.
+**No fusionar en `master` hasta entonces**, porque GitHub Pages dejaría de mostrar la web.

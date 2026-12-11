@@ -1,0 +1,59 @@
+// Modelo de datos del portfolio. Cada proyecto es un fichero en ./projects/
+import { z } from 'zod'
+
+/** Roles disponibles y el texto que se muestra en la web. */
+export const ROLES = {
+  frontend: 'Front-end development',
+  fullstack: 'Full-stack development',
+  wordpress: 'Wordpress development',
+  'wordpress-backend': 'Wordpress back-end development',
+  android: 'Cordova / Android',
+  '3d': '3D Modeling',
+  'graphic-design': 'Graphic design',
+  video: 'Video editing',
+  photography: 'Photography',
+} as const
+
+export type Role = keyof typeof ROLES
+
+const url = z.string().regex(/^(https?:)?\/\//, 'debe ser una URL (http://, https:// o //)')
+const localFile = z.string().startsWith('/', 'debe ser una ruta dentro de public/, empezando por /')
+
+const media = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('image'), src: localFile, alt: z.string().optional() }),
+  z.strictObject({ type: z.literal('youtube'), id: z.string(), start: z.number().int().optional() }),
+  z.strictObject({ type: z.literal('youtube-playlist'), list: z.string() }),
+])
+
+export const projectSchema = z.strictObject({
+  title: z.string().min(1),
+  year: z.number().int(),
+  /** Clave de clients.json */
+  client: z.string(),
+  roles: z.array(z.enum(Object.keys(ROLES) as [Role, ...Role[]])).default([]),
+  /** Aclaración bajo el título, p. ej. "Not Active" */
+  note: z.string().optional(),
+  /** Los borradores no se publican */
+  draft: z.boolean().default(false),
+  links: z.array(z.strictObject({ label: z.string(), url })).default([]),
+  /** Miniatura de la tarjeta; `hover` se ve al pasar el ratón */
+  cover: z.strictObject({ image: localFile, hover: localFile }).optional(),
+  media: z.array(media).default([]),
+})
+
+export type Media = z.infer<typeof media>
+
+export type Project = z.infer<typeof projectSchema> & {
+  /** Primera parte del nombre del fichero (PR201402). Determina el orden. */
+  id: string
+  /** Resto del nombre del fichero (agora-table). Se usa en la URL. */
+  slug: string
+  /** Descripción ya convertida a HTML */
+  html: string
+}
+
+export interface Client {
+  name: string
+  logo: string
+  url?: string
+}
