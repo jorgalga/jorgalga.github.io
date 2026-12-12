@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { clients } from '../content'
 import { ROLES, type Project } from '../content/schema'
 import EditLink from './EditLink.vue'
@@ -9,6 +9,14 @@ import ProjectMedia from './ProjectMedia.vue'
 const props = defineProps<{ project?: Project }>()
 const emit = defineEmits<{ close: [] }>()
 const dialog = useTemplateRef('dialog')
+
+// Enlace para compartir: página real con título e imagen propios (ver build/content-plugin.ts)
+const copied = ref(false)
+async function copyLink() {
+  await navigator.clipboard.writeText(`${location.origin}/projects/${props.project!.slug}/`)
+  copied.value = true
+  setTimeout(() => (copied.value = false), 2000)
+}
 
 // <dialog> nativo: gestiona el foco, la tecla Escape y bloquea lo que hay detrás
 async function sync() {
@@ -35,6 +43,7 @@ onBeforeUnmount(() => document.body.classList.remove('no-scroll'))
         <div class="info" :class="{ 'text-only': !project.media.length }">
           <p class="client">{{ clients[project.client]!.name }}<template v-if="project.year"> · {{ project.year }}</template></p>
           <h2>{{ project.title }}</h2>
+          <button class="share" type="button" @click="copyLink">{{ copied ? 'Link copied ✓' : 'Copy link' }}</button>
           <EditLink class="edit" collection="projects" :entry="project.file" />
           <ul v-if="project.roles.length">
             <li v-for="r in project.roles" :key="r">{{ ROLES[r] }}</li>
@@ -151,5 +160,21 @@ li {
 }
 .edit {
   margin-bottom: 14px;
+}
+.share {
+  margin: 0 8px 14px 0;
+  padding: 1px 9px;
+  border: 1px dashed var(--steel);
+  background: none;
+  color: var(--muted);
+  font: 600 0.7rem var(--font);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.share:hover,
+.share:focus-visible {
+  border-color: var(--red);
+  color: var(--paper);
 }
 </style>
