@@ -63,6 +63,11 @@ function slide(event: Event) {
   figure.style.setProperty('--pos', `${range.value}%`)
 }
 
+const readingTime = computed(() => {
+  const words = post.value?.html.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length ?? 0
+  return Math.max(1, Math.round(words / 220))
+})
+
 const formatDate = (date: string) =>
   new Date(`${date}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
 </script>
@@ -71,7 +76,7 @@ const formatDate = (date: string) =>
   <article v-if="post" ref="article" class="page post" @click="open" @keydown.enter="open" @input="slide" @pointerdown="slide" @pointermove="slide">
     <RouterLink class="back" to="/diary">← Dev Diary</RouterLink>
     <p class="meta">
-      <time :datetime="post.date">{{ formatDate(post.date) }}</time>
+      <time :datetime="post.date">{{ formatDate(post.date) }}</time> · {{ readingTime }} min read
       <template v-if="project"> · <RouterLink :to="`/projects/${project.slug}`">{{ project.title }}</RouterLink></template>
     </p>
     <h1>{{ post.title }}</h1>
@@ -95,7 +100,7 @@ const formatDate = (date: string) =>
 
 <style scoped>
 .post {
-  max-width: 760px;
+  max-width: 720px;
   margin-top: 40px;
 }
 .back {
@@ -162,7 +167,26 @@ h1 {
 }
 .body {
   margin-top: 28px;
-  font-size: 1.02rem;
+  font-size: 1.04rem;
+  line-height: 1.8;
+}
+.body :deep(h2)::before {
+  content: '';
+  display: block;
+  width: 36px;
+  height: 3px;
+  margin-bottom: 14px;
+  background: var(--red);
+}
+/* pie de foto: una línea en cursiva justo debajo de una imagen */
+.body :deep(p:has(> img)) {
+  margin: 0;
+}
+.body :deep(p:has(> img) + p > em:first-child:last-child) {
+  display: block;
+  margin-top: -0.8em;
+  color: var(--muted);
+  font-size: 0.82rem;
 }
 /* entradilla: el primer párrafo, algo más grande */
 .body :deep(> p:first-child) {

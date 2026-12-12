@@ -27,8 +27,11 @@ Building the rules of a 4X game from scratch is a huge job, and a very good one 
 
 So the plan is to keep the proven server and its rules, and write **a new 3D client with Godot** that talks to it. That way I can spend my time on what the player sees and feels, and not on re-inventing the rules.
 
-## The first day
+![A walled city in Laureum, seen up close](/static/projects/PR202602-3.jpg)
 
+*The client as it looks today.*
+
+:::note The first day
 The first day went into proving the idea could work. By the end of it the prototype could:
 
 - connect to the Freeciv server and show the game in 3D,
@@ -38,6 +41,7 @@ The first day went into proving the idea could work. By the end of it the protot
 - hide what you haven't explored yet, and end the game with a winner.
 
 Nothing pretty yet, but all the loop was there: you could play a game from start to finish.
+:::
 
 ## What I want it to be
 
@@ -48,5 +52,9 @@ A few ideas I'm holding on to from the start:
 - **A simple, readable style.** Flat-faced volumes you can read from far away, instead of chasing realism.
 - **Advisors with personality.** Animated characters who talk to you along the way.
 - **A game about the journey.** No gimmicks: what matters isn't winning at all costs.
+
+![The Laureum world seen as a globe](/static/projects/PR202602-8.jpg)
+
+*The globe view today.*
 
 More soon, there is already a lot to tell about how the map and the cities came together.
