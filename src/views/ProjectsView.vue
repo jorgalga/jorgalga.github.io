@@ -46,7 +46,9 @@ const selected = computed(() => {
 
 <template>
   <section class="page projects">
-    <WireVisual v-if="section === 'studio'" />
+    <WireVisual v-if="section === 'studio'" shape="horse" />
+    <WireVisual v-else-if="section === 'lab'" shape="icosahedron" />
+    <WireVisual v-else shape="cube" />
     <h1>{{ PAGES[section].title }}</h1>
     <p class="intro">{{ PAGES[section].intro }}</p>
     <ServicesList v-if="section === 'studio'" />

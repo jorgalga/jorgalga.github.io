@@ -5,6 +5,7 @@
 -->
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
+import WireVisual from '../components/WireVisual.vue'
 import profile from '../content/profile.json'
 import { site } from '../site'
 
@@ -44,6 +45,7 @@ async function copyEmail() {
 
 <template>
   <section class="page contact">
+    <WireVisual shape="envelope" />
     <h1>Contact</h1>
     <p class="lead">Got a project in mind? Tell me about it.</p>
 
@@ -85,8 +87,14 @@ async function copyEmail() {
 
 <style scoped>
 .contact {
+  position: relative;
   max-width: 760px;
   margin-top: 48px;
+}
+/* más pequeño que en las listas: aquí la cabecera es más baja */
+.contact .wire {
+  top: -20px;
+  width: 150px;
 }
 .lead {
   color: var(--muted);
