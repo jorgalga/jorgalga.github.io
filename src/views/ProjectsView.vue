@@ -6,6 +6,7 @@ import EditLink from '../components/EditLink.vue'
 import ProjectGrid from '../components/ProjectGrid.vue'
 import ProjectModal from '../components/ProjectModal.vue'
 import ServicesList from '../components/ServicesList.vue'
+import SupportButton from '../components/SupportButton.vue'
 import WireVisual from '../components/WireVisual.vue'
 import { clients, findProject, hasDetail, projectsIn } from '../content'
 import { ROLES, type Role } from '../content/schema'
@@ -72,6 +73,7 @@ const selected = computed(() => {
       <ProjectGrid :projects="filtered" @open="(s) => router.push(`/projects/${s}`)" />
       <p v-if="!filtered.length">No projects match your search.</p>
     </template>
+    <SupportButton v-if="section === 'studio'" />
     <ProjectModal :project="selected" @close="router.push(`/${section}`)" />
   </section>
 </template>

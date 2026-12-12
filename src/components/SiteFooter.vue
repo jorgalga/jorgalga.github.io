@@ -10,6 +10,7 @@ import { site } from '../site'
       <nav class="archive" aria-label="Archive">
         <RouterLink to="/portfolio">Portfolio · past work</RouterLink>
         <RouterLink to="/lab">Lab · personal projects</RouterLink>
+        <a :href="site.kofi" target="_blank" rel="noopener">Support on Ko-fi ↗</a>
       </nav>
     </div>
     <div class="actions">
