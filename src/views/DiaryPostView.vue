@@ -23,7 +23,7 @@ async function copyLink() {
 const article = useTemplateRef('article')
 const viewer = ref<{ images: { src: string; alt: string }[]; start: number }>()
 /** Las que ya son un enlace siguen funcionando como enlace. */
-const photos = () => [...(article.value?.querySelectorAll('img') ?? [])].filter((img) => !img.closest('a'))
+const photos = () => [...(article.value?.querySelectorAll('img') ?? [])].filter((img) => !img.closest('a, .compare'))
 
 function open(event: Event) {
   const all = photos()
@@ -48,12 +48,27 @@ watch(
   { immediate: true },
 )
 
+// Antes / después: la línea sigue al dedo o al ratón; con teclado se mueve el control oculto
+function slide(event: Event) {
+  const target = event.target as HTMLElement
+  const figure = target.closest<HTMLElement>('.compare')
+  if (!figure) return
+  const range = figure.querySelector('input')!
+  if (event instanceof PointerEvent) {
+    if (event.type === 'pointerdown') figure.setPointerCapture(event.pointerId)
+    else if (!figure.hasPointerCapture(event.pointerId)) return
+    const box = figure.getBoundingClientRect()
+    range.value = String(((event.clientX - box.left) / box.width) * 100)
+  }
+  figure.style.setProperty('--pos', `${range.value}%`)
+}
+
 const formatDate = (date: string) =>
   new Date(`${date}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
 </script>
 
 <template>
-  <article v-if="post" ref="article" class="page post" @click="open" @keydown.enter="open">
+  <article v-if="post" ref="article" class="page post" @click="open" @keydown.enter="open" @input="slide" @pointerdown="slide" @pointermove="slide">
     <RouterLink class="back" to="/diary">← Dev Diary</RouterLink>
     <p class="meta">
       <time :datetime="post.date">{{ formatDate(post.date) }}</time>
@@ -148,6 +163,85 @@ h1 {
 .body {
   margin-top: 28px;
   font-size: 1.02rem;
+}
+/* entradilla: el primer párrafo, algo más grande */
+.body :deep(> p:first-child) {
+  font-size: 1.22rem;
+  line-height: 1.55;
+}
+.body :deep(.note) {
+  margin: 1.6em 0;
+  padding: 18px 22px 4px;
+  background: #12161b;
+  border-left: 3px solid var(--red);
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+}
+.body :deep(.note-title) {
+  margin-bottom: 0.4em;
+  color: #6c8fa3;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.body :deep(.compare) {
+  position: relative;
+  margin: 1.6em 0;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  user-select: none;
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+}
+.body :deep(.compare img) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  object-fit: cover;
+  clip-path: none;
+  pointer-events: none;
+}
+.body :deep(.compare img:nth-of-type(2)) {
+  clip-path: inset(0 0 0 var(--pos));
+}
+.body :deep(.compare::after) {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--pos);
+  width: 3px;
+  translate: -50%;
+  background: var(--red);
+}
+.body :deep(.compare input) {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.body :deep(.compare:focus-within) {
+  outline: 2px solid var(--red);
+  outline-offset: -2px;
+}
+.body :deep(.compare .tag) {
+  position: absolute;
+  bottom: 10px;
+  z-index: 1;
+  padding: 2px 8px;
+  background: rgb(11 13 16 / 0.7);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.body :deep(.compare .before) {
+  left: 10px;
+}
+.body :deep(.compare .after) {
+  right: 10px;
 }
 .body :deep(h2),
 .body :deep(h3) {

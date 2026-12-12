@@ -20,6 +20,14 @@ function withoutEmpty(value: unknown): unknown {
   return value
 }
 
+/** {{compare /antes.jpg /despues.jpg}}: dos capturas superpuestas con una línea que se arrastra. */
+const compare = (before: string, after: string) =>
+  `<figure class="compare" style="--pos: 50%"><img src="${before}" alt="Before"><img src="${after}" alt="After"><span class="tag before">Before</span><span class="tag after">After</span><input type="range" min="0" max="100" value="50" aria-label="Compare before and after"></figure>`
+
+/** Un bloque entre «:::note Título» y «:::» sale como nota destacada. */
+const note = (title: string, text: string) =>
+  `<aside class="note">${title ? `<p class="note-title">${esc(title)}</p>` : ''}${marked.parse(text, { async: false })}</aside>`
+
 /** {{youtube ID}} en una línea sola se convierte en el vídeo incrustado. */
 function markdown(text: string): string {
   const withVideos = text.replace(
@@ -27,7 +35,10 @@ function markdown(text: string): string {
     (_, id) =>
       `<div class="embed"><iframe src="https://www.youtube.com/embed/${id}?rel=0" title="YouTube video" loading="lazy" allow="autoplay; encrypted-media; fullscreen"></iframe></div>`,
   )
-  return marked.parse(withVideos.trim(), { async: false })
+  const withBlocks = withVideos
+    .replace(/^\{\{compare ([^\s"<>}]+) ([^\s"<>}]+)\}\}[ \t]*$/gm, (_, before, after) => compare(before, after))
+    .replace(/^:::note[ \t]*(.*)\n([\s\S]*?)\n:::[ \t]*$/gm, (_, title, body) => note(title.trim(), body))
+  return marked.parse(withBlocks.trim(), { async: false })
 }
 
 const SITE = 'https://jorgalga.github.io'

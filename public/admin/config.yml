@@ -167,7 +167,7 @@ collections:
       - label: Text
         name: body
         widget: markdown
-        hint: 'Use the + button for images and YouTube videos. Links with the link button.'
+        hint: 'Use the + button for images, YouTube videos, note boxes and before/after. Links with the link button. The first paragraph is shown a bit bigger.'
 
   - name: settings
     label: Settings
