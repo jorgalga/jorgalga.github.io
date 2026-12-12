@@ -3,3 +3,6 @@ dist/
 .DS_Store
 
 oauth-worker/.wrangler/
+
+# Vídeo original de la portada (la web usa la versión comprimida)
+public/static/video/introhome_chr2_prob3.mp4
