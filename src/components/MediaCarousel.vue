@@ -81,10 +81,14 @@ async function closeViewer({ index, time, playing }: { index: number; time: numb
 
 // al pasar a otro, el que estaba sonando se pausa y, ya fuera de la vista, vuelve al principio
 let rewindTimer = 0
+const rest = ref(current.value)
 watch(current, () => {
   slides.forEach((slide, i) => i !== current.value && slide.pause())
   clearTimeout(rewindTimer)
-  rewindTimer = window.setTimeout(() => slides.forEach((slide, i) => i !== current.value && slide.rewind()), 700)
+  rewindTimer = window.setTimeout(() => {
+    rest.value = current.value // la precarga de los vecinos no estorba al deslizamiento
+    slides.forEach((slide, i) => i !== current.value && slide.rewind())
+  }, 700)
 })
 
 const DURATION = 600
@@ -176,7 +180,7 @@ onBeforeUnmount(() => {
             v-if="slot.item.type === 'video'"
             :ref="(el) => !slot.copy && setSlide(slot.i, el)"
             :item="slot.item"
-            :near="!slot.copy && Math.abs(slot.i - current) <= 1"
+            :near="!slot.copy && Math.abs(slot.i - rest) <= 1"
             @fullscreen="openViewer(slot.i)"
           />
           <!-- el vídeo de YouTube solo existe mientras se ve, así deja de sonar al pasar -->

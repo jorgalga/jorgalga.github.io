@@ -42,14 +42,27 @@ function place(i: number) {
 }
 // Los elementos de todos existen desde que se abre el visor (ver onMounted), pero solo
 // se descargan el actual y sus vecinos, y los que ya se han visto.
+// Las descargas y la ficha de detrás esperan a que termine de deslizarse: `rest` es el vídeo en reposo.
+const rest = ref(props.start)
 const seen = new Set<number>()
+const nearRest = (i: number) => {
+  const gap = Math.abs(i - rest.value)
+  return Math.min(gap, props.items.length - gap) <= 1
+}
 const slides = computed(() =>
   props.items.map((media, i) => {
-    const at = place(i)
-    if (Math.abs(at) <= 1) seen.add(i)
-    return { media, i, at, load: seen.has(i) }
+    if (nearRest(i) || i === index.value) seen.add(i)
+    return { media, i, at: place(i), load: seen.has(i), ahead: nearRest(i) }
   }),
 )
+let restTimer = 0
+function settleDown() {
+  clearTimeout(restTimer)
+  restTimer = window.setTimeout(() => {
+    rest.value = index.value
+    emit('change', index.value)
+  }, 360)
+}
 const videos = new Map<number, HTMLVideoElement>()
 const setVideo = (i: number, el: unknown) => {
   if (!el) return void videos.delete(i)
@@ -102,13 +115,16 @@ async function go(step: number) {
   const next = (index.value + step + total) % total
   side.value = -step // el que se deja atrás queda al otro lado
   const previous = videos.get(index.value)
+  // si se pasan varios seguidos, puede que aún no tenga su vídeo puesto
+  const target = videos.get(next)
+  if (target && !target.getAttribute('src')) target.src = props.items[next]!.src
   play(next) // dentro del mismo gesto, para que el móvil deje sonar
   // las posiciones saltan un ancho: se compensa para que no se note
   sliding.value = false
   drag.value = { x: drag.value.x + step * stage.value!.clientWidth, y: 0 }
   index.value = next
   paused.value = videos.get(next)?.paused ?? true
-  emit('change', next)
+  settleDown()
   wake()
   await nextTick()
   settle()
@@ -243,6 +259,7 @@ onMounted(async () => {
 })
 onBeforeUnmount(() => {
   clearTimeout(timer)
+  clearTimeout(restTimer)
   document.removeEventListener('fullscreenchange', onFullscreen)
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
 })
@@ -263,15 +280,15 @@ onBeforeUnmount(() => {
       >
         <div ref="backdrop" class="backdrop"></div>
         <div ref="strip" class="strip">
-          <div class="track" :class="{ sliding }" :style="{ translate: `${drag.x}px ${drag.y}px` }">
+          <div class="track" :class="{ sliding }" :style="{ transform: `translate3d(${drag.x}px, ${drag.y}px, 0)` }">
             <video
-              v-for="{ media, i, at, load } in slides"
+              v-for="{ media, i, at, load, ahead } in slides"
               :key="media.src"
               :ref="(el) => setVideo(i, el)"
               :class="{ side: i !== index, far: Math.abs(at) > 1 }"
               :style="{ left: `${at * 100}%`, backgroundImage: load ? `url(${media.start ?? media.poster})` : undefined }"
               :src="load ? media.src : undefined"
-              :preload="Math.abs(at) <= 1 ? 'auto' : 'none'"
+              :preload="ahead ? 'auto' : 'none'"
               playsinline
               @play="onState(i, $event)"
               @pause="onState(i, $event)"
@@ -328,8 +345,11 @@ onBeforeUnmount(() => {
 .backdrop {
   background: black;
 }
+.track {
+  will-change: transform;
+}
 .track.sliding {
-  transition: translate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 video {
   position: absolute;
