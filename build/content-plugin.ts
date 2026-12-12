@@ -43,9 +43,8 @@ function setMeta(html: string, key: string, value: string): string {
 }
 
 interface SharePage {
-  /** Ruta de la página (p. ej. diary/mi-entrada) y dirección de la web real a la que lleva */
+  /** Ruta de la página (p. ej. diary/mi-entrada) */
   path: string
-  redirect: string
   title: string
   description: string
   /** Dirección absoluta de la imagen para compartir */
@@ -90,7 +89,6 @@ function collectPages(root: string): SharePage[] {
     const description = post.data.summary ?? shorten(plain(html))
     pages.push({
       path: `diary/${name[2]}`,
-      redirect: `/#/diary/${name[2]}`,
       title: post.data.title,
       description,
       image: absolute(post.data.cover ?? '/static/share.jpg'),
@@ -113,7 +111,6 @@ function collectPages(root: string): SharePage[] {
     const cover = coverOf(project.data)
     pages.push({
       path: `projects/${slug}`,
-      redirect: `/#/${slug}`,
       title: project.data.title,
       description: shorten(plain(html)) || fallback,
       image: absolute(cover ?? '/static/share.jpg'),
@@ -123,10 +120,34 @@ function collectPages(root: string): SharePage[] {
   return pages
 }
 
+/** Secciones de la web, cada una con su página. */
+const SECTIONS: { path: string; title: string; hidden?: boolean }[] = [
+  { path: 'studio', title: 'Studio' },
+  { path: 'portfolio', title: 'Portfolio' },
+  { path: 'lab', title: 'Lab' },
+  { path: 'diary', title: 'Dev Diary' },
+  { path: 'about', title: 'About' },
+  { path: 'contact', title: 'Contact' },
+  { path: 'cv', title: 'CV' },
+  // sin interés para los buscadores
+  { path: 'projects', title: 'Portfolio', hidden: true },
+  { path: 'edit', title: 'Edit mode', hidden: true },
+]
+
+function renderSection(indexHtml: string, { path, title, hidden }: (typeof SECTIONS)[number]): string {
+  const url = `${SITE}/${path}/`
+  let html = indexHtml
+    .replace(/<title>[^<]*<\/title>/, `<title>${esc(title)} · GeeGee Works Studios</title>`)
+    .replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${url}$2`)
+  html = setMeta(html, 'og:url', url)
+  html = setMeta(html, 'og:title', `${title} · GeeGee Works Studios`)
+  return hidden ? html.replace('</head>', '    <meta name="robots" content="noindex">\n  </head>') : html
+}
+
 /**
- * Los previsualizadores (WhatsApp, LinkedIn, X...) y los buscadores no ejecutan JavaScript ni leen lo que va tras el «#».
- * Por eso cada entrada del diario y cada proyecto tiene también una página real (/diary/<slug>/, /projects/<slug>/)
- * con su título, descripción e imagen. Es el enlace para compartir, y lleva a quien la abre a la web de verdad.
+ * Los previsualizadores (WhatsApp, LinkedIn, X...) y muchos buscadores no ejecutan JavaScript.
+ * Por eso cada entrada del diario y cada proyecto tiene una página real (/diary/<slug>/, /projects/<slug>/)
+ * con su título, descripción, imagen y texto. La web arranca sobre ella y sustituye ese texto.
  */
 function renderPage(indexHtml: string, page: SharePage): string {
   const url = `${SITE}/${page.path}/`
@@ -135,7 +156,7 @@ function renderPage(indexHtml: string, page: SharePage): string {
     .replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
     .replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${url}$2`)
     .replace(/\s*<meta property="og:image:(width|height)"[^>]*>/g, '')
-    .replace('<div id="app"></div>', `<div id="app">${page.body}</div>`)
+    .replace('<div id="app"></div>', `<div id="app"><div data-prerender>${page.body}</div></div>`)
   html = setMeta(html, 'description', page.description)
   html = setMeta(html, 'og:url', url)
   html = setMeta(html, 'og:type', 'article')
@@ -143,8 +164,11 @@ function renderPage(indexHtml: string, page: SharePage): string {
   html = setMeta(html, 'og:description', page.description)
   html = setMeta(html, 'og:image', page.image ?? `${SITE}/static/share.jpg`)
   html = setMeta(html, 'og:image:alt', page.title)
-  // quien llega de verdad (no un robot) pasa a la web
-  return html.replace('</head>', `    <script>location.replace('${page.redirect}')</script>\n  </head>`)
+  // con JavaScript no se llega a ver el texto suelto antes de que arranque la web
+  return html.replace(
+    '</head>',
+    `    <script>document.documentElement.classList.add('js')</script>\n    <style>.js [data-prerender]{display:none}</style>\n  </head>`,
+  )
 }
 
 /** Página para direcciones que no existen. Sin el script de la web, que se confundiría con la ruta. */
@@ -164,6 +188,7 @@ function notFoundPage(indexHtml: string): string {
 function sitemap(pages: SharePage[]): string {
   const urls = [
     `<url><loc>${SITE}/</loc></url>`,
+    ...SECTIONS.filter((s) => !s.hidden).map((s) => `<url><loc>${SITE}/${s.path}/</loc></url>`),
     ...pages.map((p) => `<url><loc>${SITE}/${p.path}/</loc>${p.date ? `<lastmod>${p.date}</lastmod>` : ''}</url>`),
   ]
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`
@@ -177,7 +202,7 @@ function rssFeed(pages: SharePage[]): string {
     const content = p.html!.replace(/(src|href)="\//g, `$1="${SITE}/`)
     return `<item><title>${esc(p.title)}</title><link>${link}</link><guid>${link}</guid><pubDate>${new Date(`${p.date}T12:00:00Z`).toUTCString()}</pubDate><description>${esc(p.description)}</description><content:encoded><![CDATA[${content.replace(/]]>/g, ']]&gt;')}]]></content:encoded></item>`
   })
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">\n<channel>\n<title>GeeGee Works Studios · Dev Diary</title>\n<link>${SITE}/#/diary</link>\n<description>Notes from the work in progress.</description>\n<language>en</language>\n${items.join('\n')}\n</channel>\n</rss>\n`
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">\n<channel>\n<title>GeeGee Works Studios · Dev Diary</title>\n<link>${SITE}/diary/</link>\n<description>Notes from the work in progress.</description>\n<language>en</language>\n${items.join('\n')}\n</channel>\n</rss>\n`
 }
 
 export function projectContent(): Plugin {
@@ -197,6 +222,7 @@ export function projectContent(): Plugin {
         const indexHtml = String(index.source)
         const pages = collectPages(root)
         const emit = (fileName: string, source: string) => this.emitFile({ type: 'asset', fileName, source })
+        for (const section of SECTIONS) emit(`${section.path}/index.html`, renderSection(indexHtml, section))
         for (const page of pages) emit(`${page.path}/index.html`, renderPage(indexHtml, page))
         emit('404.html', notFoundPage(indexHtml))
         emit('sitemap.xml', sitemap(pages))

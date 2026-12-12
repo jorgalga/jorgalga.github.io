@@ -1,4 +1,4 @@
-import { createRouter, createWebHashHistory, type RouteLocationNormalized } from 'vue-router'
+import { createRouter, createWebHistory, type RouteLocationNormalized } from 'vue-router'
 import { findPost, findProject, sectionOfProject, type Section } from './content'
 import { toggleEditMode } from './editMode'
 import { site } from './site'
@@ -21,8 +21,11 @@ export function sectionOf(route: RouteLocationNormalized): Section | undefined {
   return route.params.slug ? 'studio' : undefined
 }
 
+// Los enlaces antiguos llevaban «#» (/#/about, /#/mi-proyecto): se traducen antes de arrancar
+if (location.hash.startsWith('#/')) history.replaceState(history.state, '', location.hash.slice(1))
+
 export const router = createRouter({
-  history: createWebHashHistory(),
+  history: createWebHistory(),
   routes: [
     { path: '/', component: HomeView },
     { path: '/studio', component: ProjectsView },
@@ -36,8 +39,10 @@ export const router = createRouter({
     // Activa o desactiva los enlaces «editar» en este navegador
     { path: '/edit', redirect: () => (toggleEditMode(), '/') },
     { path: '/projects', redirect: '/portfolio' },
-    // Detalle de un proyecto: se abre sobre su lista (mantiene las URLs antiguas)
-    { path: '/:slug', component: ProjectsView, props: true },
+    // Detalle de un proyecto: se abre sobre su lista
+    { path: '/projects/:slug', component: ProjectsView, props: true },
+    // Direcciones antiguas, sin «projects» delante
+    { path: '/:slug', redirect: (to) => `/projects/${findProject(String(to.params.slug))?.slug ?? to.params.slug}` },
   ],
   // Abrir o cerrar un detalle no debe mover la lista
   scrollBehavior(to, from) {
@@ -46,6 +51,11 @@ export const router = createRouter({
     return { top: 0 }
   },
 })
+
+// GitHub Pages sirve cada página como carpeta (/about/): dentro de la web se usa sin la barra final
+router.beforeEach((to) =>
+  to.path.length > 1 && to.path.endsWith('/') ? { path: to.path.slice(0, -1), query: to.query, replace: true } : true,
+)
 
 // Título de cada página en la pestaña. El del CV es el nombre que propone el navegador al guardar el PDF.
 const base = `${site.brand.main} ${site.brand.accent} ${site.brand.sub}`

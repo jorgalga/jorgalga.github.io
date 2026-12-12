@@ -65,7 +65,7 @@ export function coverFor(project: Project): { image: string; hover?: string } | 
   }
 }
 
-/** Busca por slug. Los enlaces antiguos usaban un trozo del título (#/Makers). */
+/** Busca por slug. Los enlaces antiguos usaban un trozo del título (/#/Makers). */
 export function findProject(key: string): Project | undefined {
   return projects.find((p) => p.slug === key) ?? projects.find((p) => p.title.includes(key))
 }

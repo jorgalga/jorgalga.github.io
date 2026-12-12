@@ -8,7 +8,7 @@ import type { DiaryPost } from '../content/schema'
 const route = useRoute()
 const router = useRouter()
 const allTags = [...new Set(diary.flatMap((p) => p.tags))].sort()
-// el filtro vive en la dirección (#/diary?tag=ui) para poder compartirlo
+// el filtro vive en la dirección (/diary?tag=ui) para poder compartirlo
 const tag = computed(() => (typeof route.query.tag === 'string' && allTags.includes(route.query.tag) ? route.query.tag : undefined))
 const shown = computed(() => (tag.value ? diary.filter((p) => p.tags.includes(tag.value!)) : diary))
 const setTag = (t?: string) => router.replace({ path: '/diary', query: t ? { tag: t } : {} })

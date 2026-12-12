@@ -1,5 +1,5 @@
 // Modo edición: muestra los enlaces «editar» que llevan al CMS.
-// Se activa o desactiva visitando #/edit, y se guarda solo en este navegador.
+// Se activa o desactiva visitando /edit, y se guarda solo en este navegador.
 // No protege nada (el acceso real lo da el inicio de sesión del CMS): solo evita
 // enseñar a los visitantes un botón que no pueden usar.
 import { ref } from 'vue'

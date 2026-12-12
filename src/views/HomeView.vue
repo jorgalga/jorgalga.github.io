@@ -38,7 +38,7 @@ const latest = projects.slice(0, 6)
   <section class="page latest">
     <h2 class="label">From the studio</h2>
     <ComingSoon v-if="!projects.length" />
-    <ProjectGrid v-else :projects="latest" @open="(slug) => router.push(`/${slug}`)" />
+    <ProjectGrid v-else :projects="latest" @open="(slug) => router.push(`/projects/${slug}`)" />
     <p v-if="projects.length > latest.length" class="more">
       <RouterLink class="btn panel secondary" to="/studio">All {{ projects.length }} projects</RouterLink>
     </p>

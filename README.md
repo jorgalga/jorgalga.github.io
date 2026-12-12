@@ -71,7 +71,7 @@ npm run cms    # en otra terminal: permite al panel guardar en tu carpeta
 
 Abre <http://localhost:5173/admin/>. Los cambios quedan como ficheros sin commit.
 
-**Enlaces «editar» en la web.** Visita `#/edit` una vez para activarlos en ese navegador (y otra vez para
+**Enlaces «editar» en la web.** Visita `/edit` una vez para activarlos en ese navegador (y otra vez para
 quitarlos). Salen en cada proyecto, entrada del diario y en About, y abren su pantalla en el panel.
 Solo los ves tú: se guardan en ese navegador y editar de verdad exige iniciar sesión en el panel.
 
@@ -104,7 +104,7 @@ de escritura en el repositorio (tú). Hasta entonces `/admin/` solo sirve en loc
 
 ## CV
 
-La página `#/cv` se genera con los datos de `src/content/profile.json` (los mismos que About).
+La página `/cv` se genera con los datos de `src/content/profile.json` (los mismos que About).
 Para actualizar el CV basta con editar ese fichero.
 
 ## Estructura

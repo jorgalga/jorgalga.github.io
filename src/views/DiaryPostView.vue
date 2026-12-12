@@ -25,7 +25,7 @@ const formatDate = (date: string) =>
     <RouterLink class="back" to="/diary">← Dev Diary</RouterLink>
     <p class="meta">
       <time :datetime="post.date">{{ formatDate(post.date) }}</time>
-      <template v-if="project"> · <RouterLink :to="`/${project.slug}`">{{ project.title }}</RouterLink></template>
+      <template v-if="project"> · <RouterLink :to="`/projects/${project.slug}`">{{ project.title }}</RouterLink></template>
     </p>
     <h1>{{ post.title }}</h1>
     <EditLink collection="diary" :entry="post.file" />

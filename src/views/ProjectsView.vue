@@ -69,7 +69,7 @@ const selected = computed(() => {
         >{{ ROLES[r] }}</button>
       </div>
       <p class="count" aria-live="polite">{{ filtered.length }} / {{ projects.length }}</p>
-      <ProjectGrid :projects="filtered" @open="(s) => router.push(`/${s}`)" />
+      <ProjectGrid :projects="filtered" @open="(s) => router.push(`/projects/${s}`)" />
       <p v-if="!filtered.length">No projects match your search.</p>
     </template>
     <ProjectModal :project="selected" @close="router.push(`/${section}`)" />

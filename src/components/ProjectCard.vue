@@ -16,7 +16,7 @@ const detail = computed(() => hasDetail(props.project))
 const broken = ref(false)
 
 /** El título lleva al detalle o, si no lo hay, al primer enlace externo. */
-const href = computed(() => (detail.value ? `#/${props.project.slug}` : props.project.links[0]?.url))
+const href = computed(() => (detail.value ? `/projects/${props.project.slug}` : props.project.links[0]?.url))
 
 function onClick(event: MouseEvent) {
   // con Ctrl/Cmd se deja que el navegador abra otra pestaña
