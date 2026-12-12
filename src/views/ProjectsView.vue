@@ -5,6 +5,8 @@ import ComingSoon from '../components/ComingSoon.vue'
 import EditLink from '../components/EditLink.vue'
 import ProjectGrid from '../components/ProjectGrid.vue'
 import ProjectModal from '../components/ProjectModal.vue'
+import ServicesList from '../components/ServicesList.vue'
+import WireVisual from '../components/WireVisual.vue'
 import { clients, findProject, hasDetail, projectsIn } from '../content'
 import { ROLES, type Role } from '../content/schema'
 import { sectionOf } from '../router'
@@ -44,8 +46,10 @@ const selected = computed(() => {
 
 <template>
   <section class="page projects">
+    <WireVisual v-if="section === 'studio'" />
     <h1>{{ PAGES[section].title }}</h1>
     <p class="intro">{{ PAGES[section].intro }}</p>
+    <ServicesList v-if="section === 'studio'" />
     <EditLink collection="projects" label="new project" />
     <ComingSoon v-if="!projects.length" />
     <template v-else>
@@ -72,6 +76,7 @@ const selected = computed(() => {
 
 <style scoped>
 .projects {
+  position: relative;
   margin-top: 56px;
 }
 .intro {

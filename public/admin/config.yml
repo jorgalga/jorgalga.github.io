@@ -221,6 +221,27 @@ collections:
             fields:
               - { label: Language, name: name, widget: string }
               - { label: Level, name: level, widget: string }
+      - name: services
+        label: Studio services ("What we do")
+        file: src/content/services.json
+        format: json
+        fields:
+          - label: Services
+            name: services
+            widget: list
+            summary: '{{fields.title}}'
+            fields:
+              - { label: Title, name: title, widget: string }
+              - label: Icon
+                name: icon
+                widget: select
+                default: cube
+                options:
+                  - { label: 3D cube, value: cube }
+                  - { label: Scan / point cloud, value: scan }
+                  - { label: Code, value: code }
+                  - { label: Game controller, value: game }
+              - { label: Text, name: text, widget: text }
       - name: clients
         label: Clients
         file: src/content/clients.json

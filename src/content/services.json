@@ -1,0 +1,24 @@
+{
+  "services": [
+    {
+      "title": "Real-time 3D for the web",
+      "text": "Interactive 3D experiences, product viewers and visualisations that run in the browser, built with WebGL, Three.js and custom shaders.",
+      "icon": "cube"
+    },
+    {
+      "title": "Spatial data & AI pipelines",
+      "text": "Turning scans, point clouds and imagery into usable 3D: reconstruction, geometry extraction and AI-assisted processing.",
+      "icon": "scan"
+    },
+    {
+      "title": "Custom tools & full-stack",
+      "text": "Front-end and back-end systems, plus tooling for real-time 3D and engine workflows, in TypeScript.",
+      "icon": "code"
+    },
+    {
+      "title": "Games & interactive prototypes",
+      "text": "Playable prototypes and games, from the first idea to a polished 3D client, with Godot or on the web.",
+      "icon": "game"
+    }
+  ]
+}
