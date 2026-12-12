@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
+import { onBeforeUnmount, useTemplateRef, watch } from 'vue'
+import { useRouter } from 'vue-router'
 
 const container = useTemplateRef('container')
 let destroy: (() => void) | undefined
 let unmounted = false
 
-onMounted(async () => {
+async function start() {
   try {
     // three.js se carga aparte para no retrasar el resto de la página
     const { createIntro } = await import('../intro/createIntro')
@@ -13,7 +14,21 @@ onMounted(async () => {
   } catch (error) {
     console.warn('No se pudo iniciar la intro (¿WebGL desactivado?)', error)
   }
-})
+}
+
+// Con una ficha abierta encima (se ha llegado por un enlace compartido) el vídeo espera a que
+// se cierre: no compite con lo que se ha venido a ver
+// (useRoute aquí daría la página de detrás, no la dirección real)
+const { currentRoute } = useRouter()
+const stop = watch(
+  [container, () => currentRoute.value.path.startsWith('/projects/')],
+  ([element, covered]) => {
+    if (!element || covered) return
+    queueMicrotask(() => stop()) // solo arranca una vez
+    start()
+  },
+  { flush: 'post' },
+)
 onBeforeUnmount(() => {
   unmounted = true
   destroy?.()

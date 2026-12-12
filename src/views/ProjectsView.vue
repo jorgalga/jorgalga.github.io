@@ -1,18 +1,16 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRouter } from 'vue-router'
 import ComingSoon from '../components/ComingSoon.vue'
 import EditLink from '../components/EditLink.vue'
 import ProjectGrid from '../components/ProjectGrid.vue'
-import ProjectModal from '../components/ProjectModal.vue'
 import ServicesList from '../components/ServicesList.vue'
 import SupportButton from '../components/SupportButton.vue'
 import WireVisual from '../components/WireVisual.vue'
-import { clients, findProject, hasDetail, projectsIn } from '../content'
+import { clients, projectsIn } from '../content'
 import { ROLES, type Role } from '../content/schema'
-import { sectionOf } from '../router'
+import { page, sectionOf } from '../router'
 
-const props = defineProps<{ slug?: string }>()
 const router = useRouter()
 
 // La misma vista sirve para Studio, Portfolio y Lab
@@ -21,7 +19,7 @@ const PAGES = {
   portfolio: { title: 'Portfolio', intro: 'Past professional work.' },
   lab: { title: 'Lab', intro: 'Personal projects, experiments and student work.' },
 }
-const section = sectionOf(useRoute()) ?? 'studio'
+const section = sectionOf(page.value) ?? 'studio'
 const projects = projectsIn[section]
 
 const search = ref('')
@@ -37,11 +35,6 @@ const filtered = computed(() => {
       (!role.value || p.roles.includes(role.value)) &&
       `${p.title} ${p.year ?? ''} ${clients[p.client]!.name}`.toLowerCase().includes(query),
   )
-})
-
-const selected = computed(() => {
-  const project = props.slug ? findProject(props.slug) : undefined
-  return project && hasDetail(project) ? project : undefined
 })
 </script>
 
@@ -74,7 +67,6 @@ const selected = computed(() => {
       <p v-if="!filtered.length">No projects match your search.</p>
     </template>
     <SupportButton v-if="section === 'studio'" />
-    <ProjectModal :project="selected" @close="router.push(`/${section}`)" />
   </section>
 </template>
 

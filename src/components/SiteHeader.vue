@@ -1,15 +1,13 @@
 <script setup lang="ts">
-import { useRoute } from 'vue-router'
-import { sectionOf } from '../router'
+import { page, sectionOf } from '../router'
 import { site } from '../site'
 
-const route = useRoute()
 const links = [
-  { to: '/', label: 'Home', active: () => route.path === '/' },
-  { to: '/studio', label: 'Studio', active: () => sectionOf(route) === 'studio' },
-  { to: '/diary', label: 'Diary', active: () => route.path.startsWith('/diary') },
-  { to: '/about', label: 'About', active: () => route.path === '/about' },
-  { to: '/contact', label: 'Contact', active: () => route.path === '/contact' },
+  { to: '/', label: 'Home', active: () => page.value.path === '/' },
+  { to: '/studio', label: 'Studio', active: () => sectionOf(page.value) === 'studio' },
+  { to: '/diary', label: 'Diary', active: () => page.value.path.startsWith('/diary') },
+  { to: '/about', label: 'About', active: () => page.value.path === '/about' },
+  { to: '/contact', label: 'Contact', active: () => page.value.path === '/contact' },
 ]
 </script>
 
