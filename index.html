@@ -8,7 +8,15 @@
     <meta name="theme-color" content="#0b0d10">
     <meta name="google-site-verification" content="aNCy96rrtA1t6vMXbodGB7wgSjR7G3ZgifhwBKva1Ag">
     <link rel="canonical" href="https://jorgalga.github.io/">
-    <link rel="icon" type="image/png" href="/brand/logo.png">
+    <link rel="icon" type="image/png" href="/brand/favicon.png">
+    <script>
+      // la imagen de la portada se pide cuanto antes, sin esperar al código de la web
+      if (location.pathname === '/') {
+        const poster = document.createElement('link')
+        Object.assign(poster, { rel: 'preload', as: 'image', href: '/static/video/introhome-poster.jpg', fetchPriority: 'high' })
+        document.head.append(poster)
+      }
+    </script>
     <link rel="alternate" type="application/rss+xml" title="GeeGee Works Studios · Dev Diary" href="/feed.xml">
     <meta property="og:url" content="https://jorgalga.github.io/">
     <meta property="og:type" content="website">

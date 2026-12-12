@@ -1,6 +1,6 @@
 // Textos y enlaces generales del sitio. Cambia aquí el nombre o el contacto.
 export const site = {
-  brand: { main: 'GeeGee', accent: 'Works', sub: 'Studios', logo: '/brand/logo.png' },
+  brand: { main: 'GeeGee', accent: 'Works', sub: 'Studios', logo: '/brand/logo.webp' },
   tagline: 'Creative development and interactive systems built with geometric craft.',
   author: 'Jorge Gálvez Gabarda',
   alias: '@jorgalga',

@@ -20,7 +20,7 @@ const latest = projects.slice(0, 6)
         <div class="tint"></div>
       </div>
       <div class="content">
-        <img :src="site.brand.logo" alt="" class="mark">
+        <img :src="site.brand.logo" alt="" class="mark" width="240" height="430">
         <div>
           <h1>
             <span class="red">{{ site.brand.main }}</span> {{ site.brand.accent }} {{ site.brand.sub }}
