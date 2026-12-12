@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import EditLink from '../components/EditLink.vue'
+import FeedbackNote from '../components/FeedbackNote.vue'
 import SupportButton from '../components/SupportButton.vue'
 import { findPost, projectOfPost } from '../content'
 
@@ -35,6 +36,7 @@ const formatDate = (date: string) =>
     </p>
     <img v-if="post.cover" :src="post.cover" alt="" class="cover">
     <div class="body" v-html="post.html"></div>
+    <FeedbackNote :key="post.file" :title="post.title" />
     <button class="share" type="button" @click="copyLink">{{ copied ? 'Link copied ✓' : 'Copy link to share' }}</button>
     <SupportButton />
   </article>

@@ -137,7 +137,8 @@ function onScroll() {
 }
 
 function onKey(event: KeyboardEvent) {
-  if (viewer.value) return
+  // mientras se escribe (la nota de opinión), las flechas mueven el cursor, no el carrusel
+  if (viewer.value || (event.target as HTMLElement).closest('input, textarea')) return
   if (event.key === 'ArrowLeft') move(-1)
   else if (event.key === 'ArrowRight') move(1)
   else return

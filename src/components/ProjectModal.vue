@@ -3,12 +3,17 @@ import { nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from
 import { clients } from '../content'
 import { ROLES, type Project } from '../content/schema'
 import EditLink from './EditLink.vue'
+import FeedbackNote from './FeedbackNote.vue'
+import ImageViewer from './ImageViewer.vue'
 import MediaCarousel from './MediaCarousel.vue'
 import ProjectMedia from './ProjectMedia.vue'
 
 const props = defineProps<{ project?: Project }>()
 const emit = defineEmits<{ close: [] }>()
 const dialog = useTemplateRef('dialog')
+// imagen suelta (un cartel) abierta a pantalla completa
+const zoomed = ref(false)
+watch(() => props.project?.id, () => (zoomed.value = false))
 
 // Enlace para compartir: página real con título e imagen propios (ver build/content-plugin.ts)
 const copied = ref(false)
@@ -38,7 +43,16 @@ onBeforeUnmount(() => document.body.classList.remove('no-scroll'))
       <div class="scroll">
         <div v-if="project.media.length" class="media">
           <MediaCarousel v-if="project.media.length > 1 || project.media[0]?.type === 'video'" :items="project.media" :title="project.title" />
+          <button v-else-if="project.media[0]?.type === 'image'" type="button" class="poster" aria-label="View image full screen" @click="zoomed = true">
+            <ProjectMedia :item="project.media[0]!" :title="project.title" />
+          </button>
           <ProjectMedia v-else :item="project.media[0]!" :title="project.title" />
+          <ImageViewer
+            v-if="zoomed && project.media[0]?.type === 'image'"
+            :src="project.media[0].src"
+            :alt="project.media[0].alt ?? project.title"
+            @close="zoomed = false"
+          />
         </div>
         <div class="info" :class="{ 'text-only': !project.media.length }">
           <p class="client">{{ clients[project.client]!.name }}<template v-if="project.year"> · {{ project.year }}</template></p>
@@ -53,6 +67,8 @@ onBeforeUnmount(() => document.body.classList.remove('no-scroll'))
           <div v-if="project.links.length" class="links">
             <a v-for="link in project.links" :key="link.url" class="btn panel" :href="link.url" target="_blank" rel="noopener">{{ link.label }} ↗</a>
           </div>
+          <!-- la opinión solo se pide en los proyectos personales (Lab) -->
+          <FeedbackNote v-if="project.type === 'personal'" :title="project.title" />
         </div>
       </div>
     </div>
@@ -106,6 +122,14 @@ dialog::backdrop {
 /* recibe el foco al abrir: basta con el borde blanco de .btn, sin el recuadro */
 .close:focus-visible {
   outline: none;
+}
+.poster {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
 }
 .media {
   background: var(--ink);
