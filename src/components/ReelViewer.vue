@@ -5,6 +5,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTem
 import type { Media } from '../content/schema'
 import { muted } from '../reelSound'
 import ReelControls from './ReelControls.vue'
+import VideoSpinner from './VideoSpinner.vue'
 
 const props = defineProps<{
   items: Extract<Media, { type: 'video' }>[]
@@ -51,7 +52,7 @@ const nearRest = (i: number) => {
 }
 const slides = computed(() =>
   props.items.map((media, i) => {
-    if (nearRest(i) || i === index.value) seen.add(i)
+    if (Math.abs(place(i)) <= 1) seen.add(i)
     return { media, i, at: place(i), load: seen.has(i), ahead: nearRest(i) }
   }),
 )
@@ -115,9 +116,6 @@ async function go(step: number) {
   const next = (index.value + step + total) % total
   side.value = -step // el que se deja atrás queda al otro lado
   const previous = videos.get(index.value)
-  // si se pasan varios seguidos, puede que aún no tenga su vídeo puesto
-  const target = videos.get(next)
-  if (target && !target.getAttribute('src')) target.src = props.items[next]!.src
   play(next) // dentro del mismo gesto, para que el móvil deje sonar
   // las posiciones saltan un ancho: se compensa para que no se note
   sliding.value = false
@@ -296,6 +294,8 @@ onBeforeUnmount(() => {
             ></video>
           </div>
         </div>
+
+        <VideoSpinner v-if="!zooming" :video="video" />
 
         <button type="button" class="close" aria-label="Close full screen" @pointerdown.stop @pointerup.stop @click="close">✕</button>
 

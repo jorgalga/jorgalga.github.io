@@ -4,6 +4,7 @@ import { ref, useTemplateRef, watchEffect } from 'vue'
 import type { Media } from '../content/schema'
 import { muted } from '../reelSound'
 import ReelControls from './ReelControls.vue'
+import VideoSpinner from './VideoSpinner.vue'
 
 defineProps<{ item: Extract<Media, { type: 'video' }>; near: boolean }>()
 const emit = defineEmits<{ fullscreen: [] }>()
@@ -54,7 +55,8 @@ defineExpose({
           @play="paused = false"
           @pause="paused = true"
         ></video>
-        <button v-if="paused" type="button" class="big" aria-label="Play" @click="toggle">▶</button>
+        <VideoSpinner :video="video" />
+      <button v-if="paused" type="button" class="big" aria-label="Play" @click="toggle">▶</button>
         <ReelControls class="bar" :video="video">
           <button type="button" aria-label="Full screen" @click="emit('fullscreen')">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path class="line" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /></svg>
