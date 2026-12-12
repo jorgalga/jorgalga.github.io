@@ -39,23 +39,25 @@ defineExpose({
 
 <template>
   <figure class="reel">
-    <div class="box">
-      <video
-        ref="video"
-        :src="item.src"
-        :poster="item.poster"
-        playsinline
-        :preload="near ? 'auto' : 'none'"
-        @click="toggle"
-        @play="paused = false"
-        @pause="paused = true"
-      ></video>
-      <button v-if="paused" type="button" class="big" aria-label="Play" @click="toggle">▶</button>
-      <ReelControls class="bar" :video="video">
-        <button type="button" aria-label="Full screen" @click="emit('fullscreen')">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="line" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /></svg>
-        </button>
-      </ReelControls>
+    <div class="room">
+      <div class="box">
+        <video
+          ref="video"
+          :src="item.src"
+          :style="{ backgroundImage: `url(${item.start ?? item.poster})` }"
+          playsinline
+          :preload="near ? 'auto' : 'none'"
+          @click="toggle"
+          @play="paused = false"
+          @pause="paused = true"
+        ></video>
+        <button v-if="paused" type="button" class="big" aria-label="Play" @click="toggle">▶</button>
+        <ReelControls class="bar" :video="video">
+          <button type="button" aria-label="Full screen" @click="emit('fullscreen')">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="line" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /></svg>
+          </button>
+        </ReelControls>
+      </div>
     </div>
     <figcaption v-if="item.caption || item.link">
       <span v-if="item.caption">{{ item.caption }}</span>
@@ -75,24 +77,39 @@ defineExpose({
   margin: 0;
   padding: 20px 24px;
 }
+/* el hueco libre sobre el texto */
+.room {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 0;
+  container-type: size;
+}
+/* el mayor 9:16 que cabe en el hueco, sin depender del tamaño del vídeo */
 .box {
   position: relative;
-  flex: 1 1 0;
-  min-height: 0;
-  max-width: 100%;
-  aspect-ratio: 9 / 16;
+  flex: none;
+  width: min(100cqw, 100cqh * 9 / 16);
+  height: min(100cqh, 100cqw * 16 / 9);
   background: black;
-  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
 }
 video {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
+  /* el primer fotograma va detrás: el vídeo lo tapa al pintar, sin cambiar de imagen */
+  background: center / contain no-repeat;
   cursor: pointer;
 }
 .big {
   position: absolute;
+  z-index: 1;
+  transform: translateZ(0);
   top: 50%;
   left: 50%;
   translate: -50% -50%;
@@ -111,6 +128,8 @@ video {
 }
 .bar {
   position: absolute;
+  z-index: 1;
+  transform: translateZ(0);
   right: 0;
   bottom: 0;
   left: 0;

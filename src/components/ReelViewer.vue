@@ -91,7 +91,10 @@ async function go(step: number) {
   settle()
   if (previous) {
     previous.pause()
-    previous.currentTime = 0 // al volver se ve desde el primer fotograma
+    // se rebobina cuando ya ha salido de la vista, para que no se vea el salto
+    setTimeout(() => {
+      if (previous !== videos.get(index.value)) previous.currentTime = 0
+    }, 350)
   }
 }
 
@@ -239,9 +242,8 @@ onBeforeUnmount(() => {
               :key="media.src"
               :ref="(el) => setVideo(i, el)"
               :class="{ side: i !== index }"
-              :style="{ left: `${(i - index) * 100}%` }"
+              :style="{ left: `${(i - index) * 100}%`, backgroundImage: `url(${media.start ?? media.poster})` }"
               :src="media.src"
-              :poster="media.start ?? media.poster"
               preload="auto"
               playsinline
               @play="onState(i, $event)"
@@ -308,6 +310,8 @@ video {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  /* el primer fotograma va detrás: el vídeo lo tapa al pintar, sin cambiar de imagen */
+  background: center / contain no-repeat;
 }
 /* mientras crece o encoge solo se ve el vídeo actual */
 .zooming .side,
@@ -317,6 +321,7 @@ video {
 }
 .close {
   position: absolute;
+  z-index: 1;
   top: max(10px, env(safe-area-inset-top));
   right: 12px;
   width: 44px;
@@ -335,6 +340,7 @@ video {
 }
 .bottom {
   position: absolute;
+  z-index: 1;
   bottom: 0;
   left: 50%;
   width: min(100%, 560px);
