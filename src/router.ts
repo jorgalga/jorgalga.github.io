@@ -1,14 +1,18 @@
 import { createRouter, createWebHashHistory, type RouteLocationNormalized } from 'vue-router'
-import { findProject, sectionOfProject, type Section } from './content'
+import { findPost, findProject, sectionOfProject, type Section } from './content'
+import { toggleEditMode } from './editMode'
 import { site } from './site'
 import AboutView from './views/AboutView.vue'
 import ContactView from './views/ContactView.vue'
 import CvView from './views/CvView.vue'
+import DiaryPostView from './views/DiaryPostView.vue'
+import DiaryView from './views/DiaryView.vue'
 import HomeView from './views/HomeView.vue'
 import ProjectsView from './views/ProjectsView.vue'
 
 /** Lista a la que pertenece una ruta: la propia lista o la del proyecto abierto. */
 export function sectionOf(route: RouteLocationNormalized): Section | undefined {
+  if (route.path.startsWith('/diary')) return undefined
   if (route.path === '/studio') return 'studio'
   if (route.path === '/portfolio') return 'portfolio'
   if (route.path === '/lab') return 'lab'
@@ -27,6 +31,10 @@ export const router = createRouter({
     { path: '/about', component: AboutView },
     { path: '/cv', component: CvView },
     { path: '/contact', component: ContactView },
+    { path: '/diary', component: DiaryView },
+    { path: '/diary/:slug', component: DiaryPostView, props: true },
+    // Activa o desactiva los enlaces «editar» en este navegador
+    { path: '/edit', redirect: () => (toggleEditMode(), '/') },
     { path: '/projects', redirect: '/portfolio' },
     // Detalle de un proyecto: se abre sobre su lista (mantiene las URLs antiguas)
     { path: '/:slug', component: ProjectsView, props: true },
@@ -47,13 +55,15 @@ const pageTitles: Record<string, string> = {
   '/lab': 'Lab',
   '/about': 'About',
   '/contact': 'Contact',
+  '/diary': 'Dev Diary',
 }
 router.afterEach((to) => {
   if (to.path === '/cv') {
     document.title = `CV - ${site.author}`
     return
   }
-  const project = to.params.slug ? findProject(String(to.params.slug)) : undefined
-  const page = project?.title ?? pageTitles[to.path]
+  const slug = to.params.slug ? String(to.params.slug) : undefined
+  const title = to.path.startsWith('/diary/') ? findPost(slug!)?.title : slug ? findProject(slug)?.title : undefined
+  const page = title ?? pageTitles[to.path]
   document.title = page ? `${page} · ${base}` : base
 })

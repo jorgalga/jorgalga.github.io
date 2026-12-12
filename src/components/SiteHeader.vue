@@ -7,6 +7,7 @@ const route = useRoute()
 const links = [
   { to: '/', label: 'Home', active: () => route.path === '/' },
   { to: '/studio', label: 'Studio', active: () => sectionOf(route) === 'studio' },
+  { to: '/diary', label: 'Diary', active: () => route.path.startsWith('/diary') },
   { to: '/about', label: 'About', active: () => route.path === '/about' },
   { to: '/contact', label: 'Contact', active: () => route.path === '/contact' },
 ]
@@ -118,8 +119,11 @@ nav a.current::after { background: var(--paper); }
   }
   nav {
     justify-content: center;
-    gap: 24px;
-    padding: 4px 0 8px;
+    gap: clamp(8px, 3.4vw, 24px);
+    padding: 4px 8px 8px;
+  }
+  nav a {
+    font-size: clamp(0.66rem, 3vw, 0.85rem);
   }
 }
 </style>

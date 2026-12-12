@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Content · GeeGee Works Studios</title>
+    <link href="config.yml" type="text/yaml" rel="cms-config-url">
+  </head>
+  <body>
+    <!-- Panel de edición (Decap CMS). La versión va fijada a propósito. -->
+    <script src="https://unpkg.com/decap-cms@3.19.0/dist/decap-cms.js"></script>
+    <script>
+      // Botón «YouTube» del editor del diario: escribe {{youtube ID}}, que la web convierte en el vídeo
+      const youtubeId = (text) => (String(text).match(/(?:youtu\.be\/|v=|embed\/|^)([\w-]{11})(?:[?&#].*)?$/) || [])[1]
+      CMS.registerEditorComponent({
+        id: 'youtube',
+        label: 'YouTube',
+        fields: [{ name: 'id', label: 'Video link or ID', widget: 'string' }],
+        pattern: /^\{\{youtube ([\w-]{11})\}\}$/,
+        fromBlock: (match) => ({ id: match[1] }),
+        toBlock: (obj) => `{{youtube ${youtubeId(obj.id) ?? obj.id}}}`,
+        toPreview: (obj) => {
+          const id = youtubeId(obj.id) ?? obj.id
+          return `<img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="YouTube video ${id}" width="480">`
+        },
+      })
+    </script>
+  </body>
+</html>

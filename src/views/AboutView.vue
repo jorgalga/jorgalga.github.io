@@ -5,6 +5,7 @@ import ProjectModal from '../components/ProjectModal.vue'
 import { findProject, hasDetail, projects, projectsIn } from '../content'
 import type { Project } from '../content/schema'
 import profile from '../content/profile.json'
+import EditLink from '../components/EditLink.vue'
 import { site } from '../site'
 
 // El detalle se abre aquí mismo, sin salir de About
@@ -24,6 +25,7 @@ const byId = (ids: string[]) => ids.flatMap((id) => projects.find((p) => p.id ==
       </div>
       <div>
         <h2>{{ site.author }}</h2>
+        <EditLink collection="settings" entry="profile" label="edit profile" />
         <p class="job">{{ profile.headline }}</p>
         <p class="meta">{{ profile.keywords.join(' · ') }}</p>
         <p class="meta">{{ profile.location }} · <a :href="profile.linkedin" target="_blank" rel="noopener">LinkedIn ↗</a> · <RouterLink to="/cv">CV</RouterLink></p>

@@ -57,6 +57,36 @@ Descripción en **Markdown**.
 
 Si falta un campo, hay uno mal escrito o una imagen no existe, la compilación falla indicando el fichero.
 
+## Editar el contenido con el CMS (Decap)
+
+Los proyectos, el diario y el perfil se pueden editar desde un panel web en `/admin/`, sin tocar ficheros.
+Cada guardado («Publish») es un commit en `master`, y GitHub Actions publica la web.
+
+**En local** (sin iniciar sesión):
+
+```bash
+npm run dev    # la web
+npm run cms    # en otra terminal: permite al panel guardar en tu carpeta
+```
+
+Abre <http://localhost:5173/admin/>. Los cambios quedan como ficheros sin commit.
+
+**Enlaces «editar» en la web.** Visita `#/edit` una vez para activarlos en ese navegador (y otra vez para
+quitarlos). Salen en cada proyecto, entrada del diario y en About, y abren su pantalla en el panel.
+Solo los ves tú: se guardan en ese navegador y editar de verdad exige iniciar sesión en el panel.
+
+**Qué se edita:** `Projects` (`src/content/projects`), `Dev Diary` (`src/content/diary`) y `Settings`
+(perfil y lista de clientes). La configuración está en `public/admin/config.yml`.
+
+**Dev Diary.** Cada entrada es un `.md` con título, fecha, texto, portada opcional y proyecto opcional. En el
+texto, un vídeo de YouTube es una línea sola con `{{youtube ID}}` (el panel tiene un botón para ello).
+
+**Ojo con los ficheros pesados.** El panel sube tal cual lo que le des. Los vídeos hay que comprimirlos antes
+(MP4 H.264) y las fotos conviene dejarlas por debajo de 1,5 MB.
+
+**Editar desde internet** necesita un servicio de inicio de sesión con GitHub (ver más abajo cuando esté montado);
+hasta entonces `/admin/` solo sirve en local.
+
 ## CV
 
 La página `#/cv` se genera con los datos de `src/content/profile.json` (los mismos que About).

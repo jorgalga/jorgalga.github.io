@@ -1,5 +1,5 @@
 import clientData from './clients.json'
-import type { Client, Project } from './schema'
+import type { Client, DiaryPost, Project } from './schema'
 
 const files = import.meta.glob<Project>('./projects/*.md', { eager: true, import: 'default' })
 
@@ -8,7 +8,21 @@ export const projects: Project[] = Object.values(files)
   .filter((p) => !p.draft)
   .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.id.localeCompare(a.id))
 
-export const clients: Record<string, Client> = clientData
+export const clients: Record<string, Client> = Object.fromEntries(
+  clientData.clients.map(({ id, ...client }) => [id, client]),
+)
+
+const diaryFiles = import.meta.glob<DiaryPost>('./diary/*.md', { eager: true, import: 'default' })
+
+/** Entradas del diario publicadas, de la más reciente a la más antigua. */
+export const diary: DiaryPost[] = Object.values(diaryFiles)
+  .filter((post) => !post.draft)
+  .sort((a, b) => b.date.localeCompare(a.date) || b.file.localeCompare(a.file))
+
+export const findPost = (slug: string) => diary.find((post) => post.slug === slug)
+
+/** Proyecto al que se refiere una entrada del diario (por el nombre de su fichero). */
+export const projectOfPost = (post: DiaryPost) => projects.find((p) => p.file === post.project)
 
 export type Section = 'studio' | 'portfolio' | 'lab'
 

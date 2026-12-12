@@ -67,6 +67,8 @@ export const projectSchema = z.strictObject({
 export type Media = z.infer<typeof media>
 
 export type Project = z.infer<typeof projectSchema> & {
+  /** Nombre del fichero sin .md (PR201402-agora-table). Lo usan los enlaces de edición. */
+  file: string
   /** Primera parte del nombre del fichero (PR201402). Determina el orden. */
   id: string
   /** Resto del nombre del fichero (agora-table). Se usa en la URL. */
@@ -79,4 +81,26 @@ export interface Client {
   name: string
   logo?: string
   url?: string
+}
+
+export const diarySchema = z.strictObject({
+  title: z.string().min(1),
+  /** AAAA-MM-DD */
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}/, 'debe ser una fecha AAAA-MM-DD').transform((d) => d.slice(0, 10)),
+  /** Texto corto para la lista; si falta, se usa el principio de la entrada */
+  summary: z.string().optional(),
+  /** Nombre del fichero del proyecto al que se refiere (p. ej. PR202602-laureum) */
+  project: z.string().optional(),
+  /** Etiquetas para filtrar la lista (se guardan en minúsculas) */
+  tags: z.array(z.string().trim().min(1).transform((t) => t.toLowerCase())).default([]),
+  cover: localFile.optional(),
+  draft: z.boolean().default(false),
+})
+
+export type DiaryPost = z.infer<typeof diarySchema> & {
+  /** Nombre del fichero sin .md (2026-12-12-mi-entrada) */
+  file: string
+  /** Lo que va tras la fecha en el nombre del fichero. Se usa en la URL. */
+  slug: string
+  html: string
 }

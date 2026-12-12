@@ -2,6 +2,7 @@
 import { nextTick, onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue'
 import { clients } from '../content'
 import { ROLES, type Project } from '../content/schema'
+import EditLink from './EditLink.vue'
 import MediaCarousel from './MediaCarousel.vue'
 import ProjectMedia from './ProjectMedia.vue'
 
@@ -34,6 +35,7 @@ onBeforeUnmount(() => document.body.classList.remove('no-scroll'))
         <div class="info" :class="{ 'text-only': !project.media.length }">
           <p class="client">{{ clients[project.client]!.name }}<template v-if="project.year"> · {{ project.year }}</template></p>
           <h2>{{ project.title }}</h2>
+          <EditLink class="edit" collection="projects" :entry="project.file" />
           <ul v-if="project.roles.length">
             <li v-for="r in project.roles" :key="r">{{ ROLES[r] }}</li>
           </ul>
@@ -146,5 +148,8 @@ li {
   .info {
     padding: 20px;
   }
+}
+.edit {
+  margin-bottom: 14px;
 }
 </style>

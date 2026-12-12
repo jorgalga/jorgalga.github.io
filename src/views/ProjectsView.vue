@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import ComingSoon from '../components/ComingSoon.vue'
+import EditLink from '../components/EditLink.vue'
 import ProjectGrid from '../components/ProjectGrid.vue'
 import ProjectModal from '../components/ProjectModal.vue'
 import { clients, findProject, hasDetail, projectsIn } from '../content'
@@ -45,6 +46,7 @@ const selected = computed(() => {
   <section class="page projects">
     <h1>{{ PAGES[section].title }}</h1>
     <p class="intro">{{ PAGES[section].intro }}</p>
+    <EditLink collection="projects" label="new project" />
     <ComingSoon v-if="!projects.length" />
     <template v-else>
       <div class="search panel">

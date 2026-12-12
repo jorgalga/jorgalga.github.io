@@ -1,0 +1,237 @@
+# Configuración de Decap CMS. Se abre en /admin/
+# Edita los mismos ficheros que están en el repositorio: cada guardado es un commit.
+
+# Con `npm run cms` en marcha, en localhost edita los ficheros de tu carpeta (sin iniciar sesión)
+local_backend: true
+
+backend:
+  name: github
+  repo: jorgalga/jorgalga.github.io
+  branch: master
+  # Para editar desde internet hace falta un servicio de inicio de sesión (ver README):
+  # base_url: https://TU-SERVICIO.workers.dev
+
+site_url: https://jorgalga.github.io
+display_url: https://jorgalga.github.io
+
+# Imágenes por defecto
+media_folder: public/static/uploads
+public_folder: /static/uploads
+
+# Nombres de fichero sin acentos ni signos (la web los exige así)
+slug:
+  encoding: ascii
+  clean_accents: true
+
+collections:
+  - name: projects
+    label: Projects
+    label_singular: Project
+    folder: src/content/projects
+    extension: md
+    format: frontmatter
+    create: true
+    # PR + año y mes de hoy + título (p. ej. pr202612-mi-proyecto.md)
+    slug: 'PR{{year}}{{month}}-{{slug}}'
+    identifier_field: title
+    summary: '{{title}}'
+    sortable_fields: [year, title]
+    view_filters:
+      - { label: Studio, field: type, pattern: studio }
+      - { label: Portfolio, field: type, pattern: professional }
+      - { label: Lab, field: type, pattern: personal }
+      - { label: Drafts, field: draft, pattern: true }
+    media_folder: /public/static/projects
+    public_folder: /static/projects
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: Year, name: year, widget: number, value_type: int, required: false, hint: 'Leave it empty if the project has no date.' }
+      - label: Client
+        name: client
+        widget: relation
+        collection: settings
+        file: clients
+        search_fields: ['clients.*.name']
+        value_field: 'clients.*.id'
+        display_fields: ['clients.*.name']
+      - label: Section
+        name: type
+        widget: select
+        options:
+          - { label: Studio (new work, shown on the home page), value: studio }
+          - { label: Portfolio (past professional work), value: professional }
+          - { label: Lab (personal projects), value: personal }
+      - label: Roles
+        name: roles
+        widget: select
+        multiple: true
+        required: false
+        options:
+          - { label: Game development, value: game }
+          - { label: Front-end development, value: frontend }
+          - { label: Full-stack development, value: fullstack }
+          - { label: Wordpress development, value: wordpress }
+          - { label: Wordpress back-end development, value: wordpress-backend }
+          - { label: Cordova / Android, value: android }
+          - { label: 3D Modeling, value: 3d }
+          - { label: Graphic design, value: graphic-design }
+          - { label: Video editing, value: video }
+          - { label: Photography, value: photography }
+      - { label: Note, name: note, widget: string, required: false, hint: 'Short text under the title, e.g. "In development".' }
+      - { label: Pinned, name: pinned, widget: boolean, default: false, hint: 'Shows it first in its list.' }
+      - { label: Draft, name: draft, widget: boolean, default: false, hint: 'A draft is not published.' }
+      - label: Links
+        name: links
+        widget: list
+        required: false
+        summary: '{{fields.label}}'
+        fields:
+          - { label: Label, name: label, widget: string }
+          - { label: URL, name: url, widget: string }
+      - label: Card thumbnail
+        name: cover
+        widget: object
+        required: false
+        hint: 'Optional. By default the first image or video is used.'
+        fields:
+          - { label: Image, name: image, widget: image }
+          - { label: Image on hover, name: hover, widget: image }
+      - label: Media
+        name: media
+        widget: list
+        required: false
+        hint: 'Photos and videos, in order. With several, they show as a slider.'
+        types:
+          - label: Image
+            name: image
+            widget: object
+            summary: 'Image {{fields.alt}}'
+            fields:
+              - { label: Image, name: src, widget: image }
+              - { label: Description, name: alt, widget: string, required: false }
+          - label: Video (own file)
+            name: video
+            widget: object
+            summary: 'Video {{fields.caption}}'
+            fields:
+              - { label: 'Video (MP4, H.264, compressed)', name: src, widget: file, media_folder: /public/static/reels, public_folder: /static/reels }
+              - { label: Poster image, name: poster, widget: image, media_folder: /public/static/reels, public_folder: /static/reels }
+              - { label: Text, name: caption, widget: text, required: false }
+              - { label: Link to the original post, name: link, widget: string, required: false }
+          - label: YouTube video
+            name: youtube
+            widget: object
+            summary: 'YouTube {{fields.id}}'
+            fields:
+              - { label: 'Video ID (the 11 characters after v=)', name: id, widget: string }
+              - { label: Start (seconds), name: start, widget: number, value_type: int, required: false }
+          - label: YouTube playlist
+            name: youtube-playlist
+            widget: object
+            summary: 'Playlist {{fields.list}}'
+            fields:
+              - { label: Playlist ID, name: list, widget: string }
+              - { label: Video ID for the thumbnail, name: preview, widget: string, required: false }
+      - { label: Description, name: body, widget: markdown, required: false, buttons: [bold, italic, link, bulleted-list, numbered-list], editor_components: [] }
+
+  - name: diary
+    label: Dev Diary
+    label_singular: entry
+    folder: src/content/diary
+    extension: md
+    format: frontmatter
+    create: true
+    slug: '{{fields.date}}-{{slug}}'
+    identifier_field: title
+    summary: '{{date}} · {{title}}'
+    sortable_fields: [date, title]
+    media_folder: /public/static/diary
+    public_folder: /static/diary
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: Date, name: date, widget: datetime, format: 'YYYY-MM-DD', date_format: 'YYYY-MM-DD', time_format: false, picker_utc: true }
+      - label: Project
+        name: project
+        widget: relation
+        collection: projects
+        search_fields: [title]
+        value_field: '{{slug}}'
+        display_fields: [title]
+        required: false
+        hint: 'Optional. The project this entry is about.'
+      - { label: Summary, name: summary, widget: text, required: false, hint: 'Optional. Shown in the list; if empty, the start of the text is used.' }
+      - { label: Tags, name: tags, widget: list, required: false, default: [], hint: 'Short words to filter the list, e.g. rendering, ui, ai. Type one and press Enter.' }
+      - { label: Cover image, name: cover, widget: image, required: false }
+      - { label: Draft, name: draft, widget: boolean, default: false }
+      - label: Text
+        name: body
+        widget: markdown
+        hint: 'Use the + button for images and YouTube videos. Links with the link button.'
+
+  - name: settings
+    label: Settings
+    files:
+      - name: profile
+        label: Profile (About and CV)
+        file: src/content/profile.json
+        format: json
+        fields:
+          - { label: Headline, name: headline, widget: string }
+          - { label: Keywords, name: keywords, widget: list, field: { label: Keyword, name: keyword, widget: string } }
+          - { label: Location, name: location, widget: string }
+          - { label: LinkedIn URL, name: linkedin, widget: string }
+          - { label: Summary (paragraphs), name: summary, widget: list, field: { label: Paragraph, name: paragraph, widget: text } }
+          - label: Focus areas
+            name: focus
+            widget: list
+            summary: '{{fields.title}}'
+            fields:
+              - { label: Title, name: title, widget: string }
+              - { label: Text, name: text, widget: text }
+          - label: Experience
+            name: experience
+            widget: list
+            summary: '{{fields.period}} · {{fields.company}}'
+            fields:
+              - { label: Company, name: company, widget: string }
+              - { label: Role, name: role, widget: string }
+              - { label: Period, name: period, widget: string }
+              - { label: Location, name: location, widget: string, required: false }
+              - { label: Description, name: description, widget: text }
+              - { label: Highlights, name: highlights, widget: list, required: false, field: { label: Highlight, name: highlight, widget: text } }
+              - label: Projects shown under this job
+                name: projects
+                widget: list
+                required: false
+                hint: 'The first part of each project file name, e.g. PR202601.'
+                field: { label: Project id, name: id, widget: string }
+          - label: Education
+            name: education
+            widget: list
+            summary: '{{fields.period}} · {{fields.title}}'
+            fields:
+              - { label: Period, name: period, widget: string }
+              - { label: Title, name: title, widget: string }
+              - { label: Place, name: place, widget: string }
+          - { label: Top skills, name: skills, widget: list, field: { label: Skill, name: skill, widget: string } }
+          - label: Languages
+            name: languages
+            widget: list
+            summary: '{{fields.name}} · {{fields.level}}'
+            fields:
+              - { label: Language, name: name, widget: string }
+              - { label: Level, name: level, widget: string }
+      - name: clients
+        label: Clients
+        file: src/content/clients.json
+        format: json
+        fields:
+          - label: Clients
+            name: clients
+            widget: list
+            summary: '{{fields.name}}'
+            fields:
+              - { label: 'Id (lowercase, no spaces; it cannot change later)', name: id, widget: string, pattern: ['^[a-z0-9-]+$', 'Only lowercase letters, numbers and hyphens'] }
+              - { label: Name, name: name, widget: string }
+              - { label: Logo, name: logo, widget: image, required: false, media_folder: /public/static, public_folder: /static }
+              - { label: Website, name: url, widget: string, required: false }

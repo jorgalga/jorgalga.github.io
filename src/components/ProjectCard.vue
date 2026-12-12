@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { clients, coverFor, hasDetail } from '../content'
 import { ROLES, type Project } from '../content/schema'
 import CoverPlaceholder from './CoverPlaceholder.vue'
+import EditLink from './EditLink.vue'
 
 const props = defineProps<{ project: Project }>()
 const emit = defineEmits<{ open: [] }>()
@@ -34,6 +35,7 @@ function onClick(event: MouseEvent) {
       </template>
       <CoverPlaceholder v-else class="placeholder" :seed="project.id" />
       <span v-if="project.year" class="year">{{ project.year }}</span>
+      <EditLink class="edit" collection="projects" :entry="project.file" />
     </div>
     <div class="body">
       <p class="client">{{ client.name }}</p>
@@ -95,6 +97,12 @@ function onClick(event: MouseEvent) {
 }
 .card:hover .cover .hover {
   opacity: 1;
+}
+.edit {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: rgb(11 13 16 / 0.85);
 }
 .year {
   position: absolute;

@@ -1,67 +1,84 @@
 {
-  "freelancer": {
-    "name": "Freelancer",
-    "logo": "/static/ctx-freelance.jpg"
-  },
-  "ogilvy-and-mather": {
-    "name": "Ogilvy & Mather",
-    "logo": "/static/ctx-ogilvy.jpg",
-    "url": "http://www.ogilvy.es/"
-  },
-  "personal-project": {
-    "name": "Personal project",
-    "logo": "/static/ctx-artist.jpg"
-  },
-  "b-reel": {
-    "name": "B-Reel",
-    "logo": "/static/ctx-b-reel.jpg",
-    "url": "https://www.b-reel.com/"
-  },
-  "uoc-oberta-publishing": {
-    "name": "UOC / Oberta publishing",
-    "logo": "/static/ctx-uoc.jpg",
-    "url": "http://www.obertapublishing.com/"
-  },
-  "ars-electronica": {
-    "name": "Ars Electronica",
-    "logo": "/static/ctx-aec.jpg",
-    "url": "https://www.aec.at/solutions/"
-  },
-  "personal-project-speculum-atrium": {
-    "name": "Personal project / Speculum atrium",
-    "logo": "/static/ctx-speculum.jpg",
-    "url": "http://speculumartium.si/"
-  },
-  "personal-project-interface-cultures": {
-    "name": "Personal project / Interface Cultures",
-    "logo": "/static/ctx-ic.jpg",
-    "url": "https://www.ufg.at/Master-Programme.1594+M52087573ab0.0.html"
-  },
-  "personal-project-uoc": {
-    "name": "Personal project / UOC",
-    "logo": "/static/ctx-uocb.jpg"
-  },
-  "personal-project-mavm": {
-    "name": "Personal project / MAVM",
-    "logo": "/static/ctx-mavm.jpg",
-    "url": "http://www.artesvisualesymultimedia.com/"
-  },
-  "personal-project-etsinf": {
-    "name": "Personal project / ETSINF",
-    "logo": "/static/ctx-etsinf.jpg",
-    "url": "https://www.inf.upv.es/www/etsinf/es/"
-  },
-  "personal-project-council-of-andilla": {
-    "name": "Personal project / Council of Andilla",
-    "logo": "/static/ctx-freelance.jpg"
-  },
-  "t-systems": {
-    "name": "T-Systems"
-  },
-  "topcon": {
-    "name": "Topcon"
-  },
-  "geegee-works": {
-    "name": "GeeGee Works Studios"
-  }
+  "clients": [
+    {
+      "id": "freelancer",
+      "name": "Freelancer",
+      "logo": "/static/ctx-freelance.jpg"
+    },
+    {
+      "id": "ogilvy-and-mather",
+      "name": "Ogilvy & Mather",
+      "logo": "/static/ctx-ogilvy.jpg",
+      "url": "http://www.ogilvy.es/"
+    },
+    {
+      "id": "personal-project",
+      "name": "Personal project",
+      "logo": "/static/ctx-artist.jpg"
+    },
+    {
+      "id": "b-reel",
+      "name": "B-Reel",
+      "logo": "/static/ctx-b-reel.jpg",
+      "url": "https://www.b-reel.com/"
+    },
+    {
+      "id": "uoc-oberta-publishing",
+      "name": "UOC / Oberta publishing",
+      "logo": "/static/ctx-uoc.jpg",
+      "url": "http://www.obertapublishing.com/"
+    },
+    {
+      "id": "ars-electronica",
+      "name": "Ars Electronica",
+      "logo": "/static/ctx-aec.jpg",
+      "url": "https://www.aec.at/solutions/"
+    },
+    {
+      "id": "personal-project-speculum-atrium",
+      "name": "Personal project / Speculum atrium",
+      "logo": "/static/ctx-speculum.jpg",
+      "url": "http://speculumartium.si/"
+    },
+    {
+      "id": "personal-project-interface-cultures",
+      "name": "Personal project / Interface Cultures",
+      "logo": "/static/ctx-ic.jpg",
+      "url": "https://www.ufg.at/Master-Programme.1594+M52087573ab0.0.html"
+    },
+    {
+      "id": "personal-project-uoc",
+      "name": "Personal project / UOC",
+      "logo": "/static/ctx-uocb.jpg"
+    },
+    {
+      "id": "personal-project-mavm",
+      "name": "Personal project / MAVM",
+      "logo": "/static/ctx-mavm.jpg",
+      "url": "http://www.artesvisualesymultimedia.com/"
+    },
+    {
+      "id": "personal-project-etsinf",
+      "name": "Personal project / ETSINF",
+      "logo": "/static/ctx-etsinf.jpg",
+      "url": "https://www.inf.upv.es/www/etsinf/es/"
+    },
+    {
+      "id": "personal-project-council-of-andilla",
+      "name": "Personal project / Council of Andilla",
+      "logo": "/static/ctx-freelance.jpg"
+    },
+    {
+      "id": "t-systems",
+      "name": "T-Systems"
+    },
+    {
+      "id": "topcon",
+      "name": "Topcon"
+    },
+    {
+      "id": "geegee-works",
+      "name": "GeeGee Works Studios"
+    }
+  ]
 }
