@@ -65,7 +65,7 @@ const links = [
   flex-direction: column;
   text-transform: uppercase;
   line-height: 1.2;
-  font-size: 1.15rem;
+  font-size: 1.17rem; /* desde 14 pt en negrita cuenta como texto grande (contraste) */
 }
 .name small {
   text-align: center;
