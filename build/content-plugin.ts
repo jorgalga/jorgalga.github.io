@@ -205,14 +205,28 @@ function rssFeed(pages: SharePage[]): string {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">\n<channel>\n<title>GeeGee Works Studios · Dev Diary</title>\n<link>${SITE}/diary/</link>\n<description>Notes from the work in progress.</description>\n<language>en</language>\n${items.join('\n')}\n</channel>\n</rss>\n`
 }
 
+/**
+ * Quita los borradores de las listas de ficheros de src/content/index.ts. Vaciarlos no basta:
+ * su nombre, que suele llevar el título, seguiría escrito en el código publicado.
+ */
+function withoutDrafts(root: string, source: string): string {
+  return source.replace(/'\.\/(projects|diary)\/\*\.md'/g, (pattern, folder: string) => {
+    const dir = resolve(root, 'src/content', folder)
+    const drafts = readdirSync(dir).filter((f) => f.endsWith('.md') && (readFrontmatter(resolve(dir, f))?.data as { draft?: boolean } | undefined)?.draft === true)
+    return drafts.length ? JSON.stringify([`./${folder}/*.md`, ...drafts.map((f) => `!./${folder}/${f}`)]) : pattern
+  })
+}
+
 export function projectContent(): Plugin {
   let root = process.cwd()
+  let building = false
 
   return {
     name: 'project-content',
     enforce: 'pre',
     configResolved(config) {
       root = config.root
+      building = config.command === 'build'
     },
     generateBundle: {
       order: 'post', // cuando Vite ya ha generado el index.html final
@@ -230,6 +244,7 @@ export function projectContent(): Plugin {
       },
     },
     transform(source, id) {
+      if (building && id.endsWith('/src/content/index.ts')) return { code: withoutDrafts(root, source), map: null }
       const kind = /\/src\/content\/projects\/[^/]+\.md$/.test(id)
         ? 'project'
         : /\/src\/content\/diary\/[^/]+\.md$/.test(id)
@@ -263,6 +278,8 @@ export function projectContent(): Plugin {
         if (!name) fail('el nombre debe ser como 2026-12-31-mi-entrada.md')
         const data = validate(diarySchema)
         checkFiles([data.cover])
+        // un borrador no viaja con la web: ni siquiera queda dentro del código publicado
+        if (data.draft) return { code: 'export default null', map: null }
         const post = { ...data, file: fileName, slug: name![2], html }
         return { code: `export default ${JSON.stringify(post)}`, map: null }
       }
@@ -282,6 +299,8 @@ export function projectContent(): Plugin {
         data.cover?.hover,
         ...data.media.flatMap((m) => (m.type === 'image' ? [m.src] : m.type === 'video' ? [m.src, m.poster, ...(m.start ? [m.start] : [])] : [])),
       ])
+
+      if (data.draft) return { code: 'export default null', map: null }
 
       const project = { ...data, file: fileName, id: name![1]!.toUpperCase(), slug: name![2]!.toLowerCase(), html }
       return { code: `export default ${JSON.stringify(project)}`, map: null }

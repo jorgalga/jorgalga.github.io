@@ -1,22 +1,22 @@
 import clientData from './clients.json'
 import type { Client, DiaryPost, Project } from './schema'
 
-const files = import.meta.glob<Project>('./projects/*.md', { eager: true, import: 'default' })
+const files = import.meta.glob<Project | null>('./projects/*.md', { eager: true, import: 'default' })
 
 /** Proyectos publicados: primero los fijados, luego del más reciente al más antiguo. */
 export const projects: Project[] = Object.values(files)
-  .filter((p) => !p.draft)
+  .filter((p) => p !== null) // los borradores llegan vacíos
   .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.id.localeCompare(a.id))
 
 export const clients: Record<string, Client> = Object.fromEntries(
   clientData.clients.map(({ id, ...client }) => [id, client]),
 )
 
-const diaryFiles = import.meta.glob<DiaryPost>('./diary/*.md', { eager: true, import: 'default' })
+const diaryFiles = import.meta.glob<DiaryPost | null>('./diary/*.md', { eager: true, import: 'default' })
 
 /** Entradas del diario publicadas, de la más reciente a la más antigua. */
 export const diary: DiaryPost[] = Object.values(diaryFiles)
-  .filter((post) => !post.draft)
+  .filter((post) => post !== null)
   .sort((a, b) => b.date.localeCompare(a.date) || b.file.localeCompare(a.file))
 
 export const findPost = (slug: string) => diary.find((post) => post.slug === slug)
