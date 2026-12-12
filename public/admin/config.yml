@@ -8,8 +8,8 @@ backend:
   name: github
   repo: jorgalga/jorgalga.github.io
   branch: master
-  # Para editar desde internet hace falta un servicio de inicio de sesión (ver README):
-  # base_url: https://TU-SERVICIO.workers.dev
+  # Servicio de inicio de sesión con GitHub (oauth-worker/, ver README)
+  base_url: https://geegee-cms-auth.geegee-works.workers.dev
 
 site_url: https://jorgalga.github.io
 display_url: https://jorgalga.github.io

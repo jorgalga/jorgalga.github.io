@@ -84,8 +84,23 @@ texto, un vídeo de YouTube es una línea sola con `{{youtube ID}}` (el panel ti
 **Ojo con los ficheros pesados.** El panel sube tal cual lo que le des. Los vídeos hay que comprimirlos antes
 (MP4 H.264) y las fotos conviene dejarlas por debajo de 1,5 MB.
 
-**Editar desde internet** necesita un servicio de inicio de sesión con GitHub (ver más abajo cuando esté montado);
-hasta entonces `/admin/` solo sirve en local.
+**Editar desde internet** usa un servicio de inicio de sesión con GitHub: un Cloudflare Worker (`oauth-worker/`).
+Montaje, una sola vez:
+
+1. En GitHub → Settings → Developer settings → OAuth Apps → New OAuth App.
+   *Homepage URL* `https://jorgalga.github.io`; *Authorization callback URL* `https://geegee-cms-auth.geegee-works.workers.dev/callback`.
+   Apunta el *Client ID* y genera un *Client secret*.
+2. Con una cuenta gratuita de Cloudflare, desde `oauth-worker/`:
+   ```bash
+   npx wrangler login
+   npx wrangler deploy
+   npx wrangler secret put GITHUB_CLIENT_ID
+   npx wrangler secret put GITHUB_CLIENT_SECRET
+   ```
+3. En `public/admin/config.yml`, descomenta `base_url` y pon la dirección del Worker. Commit y push.
+
+Después, `https://jorgalga.github.io/admin/` pide entrar con GitHub. Solo puede guardar cambios quien tenga permiso
+de escritura en el repositorio (tú). Hasta entonces `/admin/` solo sirve en local.
 
 ## CV
 
