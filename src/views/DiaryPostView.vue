@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import EditLink from '../components/EditLink.vue'
 import FeedbackNote from '../components/FeedbackNote.vue'
+import ImageViewer from '../components/ImageViewer.vue'
 import SupportButton from '../components/SupportButton.vue'
 import { findPost, projectOfPost } from '../content'
 
@@ -18,12 +19,41 @@ async function copyLink() {
   setTimeout(() => (copied.value = false), 2000)
 }
 
+// La portada y las fotos del texto se abren a pantalla completa, y se pasa de una a otra
+const article = useTemplateRef('article')
+const viewer = ref<{ images: { src: string; alt: string }[]; start: number }>()
+/** Las que ya son un enlace siguen funcionando como enlace. */
+const photos = () => [...(article.value?.querySelectorAll('img') ?? [])].filter((img) => !img.closest('a'))
+
+function open(event: Event) {
+  const all = photos()
+  const start = all.indexOf(event.target as HTMLImageElement)
+  if (start < 0) return
+  event.preventDefault()
+  viewer.value = { images: all.map((img) => ({ src: img.getAttribute('src')!, alt: img.alt })), start }
+}
+
+// las del texto vienen del Markdown: se marcan para que también se puedan abrir con el teclado
+watch(
+  () => post.value?.file,
+  async () => {
+    viewer.value = undefined
+    await nextTick()
+    for (const img of photos()) {
+      img.tabIndex = 0
+      img.classList.add('zoomable')
+      img.setAttribute('role', 'button')
+    }
+  },
+  { immediate: true },
+)
+
 const formatDate = (date: string) =>
   new Date(`${date}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
 </script>
 
 <template>
-  <article v-if="post" class="page post">
+  <article v-if="post" ref="article" class="page post" @click="open" @keydown.enter="open">
     <RouterLink class="back" to="/diary">← Dev Diary</RouterLink>
     <p class="meta">
       <time :datetime="post.date">{{ formatDate(post.date) }}</time>
@@ -39,6 +69,7 @@ const formatDate = (date: string) =>
     <FeedbackNote :key="post.file" :title="post.title" />
     <button class="share" type="button" @click="copyLink">{{ copied ? 'Link copied ✓' : 'Copy link to share' }}</button>
     <SupportButton />
+    <ImageViewer v-if="viewer" v-bind="viewer" @close="viewer = undefined" />
   </article>
   <section v-else class="page post">
     <RouterLink class="back" to="/diary">← Dev Diary</RouterLink>
@@ -104,6 +135,9 @@ h1 {
 .share:focus-visible {
   border-color: var(--red);
   color: var(--paper);
+}
+.post :deep(.zoomable) {
+  cursor: zoom-in;
 }
 .cover {
   display: block;
