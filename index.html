@@ -18,6 +18,16 @@
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="GeeGee Works Studios, with its polygonal horse logo over a red and blue wormhole">
     <meta name="twitter:card" content="summary_large_image">
+    <!-- Cloudflare Web Analytics (sin cookies). Solo en la web publicada, no en local -->
+    <script>
+      if (location.hostname === 'jorgalga.github.io') {
+        const beacon = document.createElement('script')
+        beacon.type = 'module'
+        beacon.src = 'https://static.cloudflareinsights.com/beacon.min.js'
+        beacon.setAttribute('data-cf-beacon', '{"token": "16a5a39a2b22445e966ad7cd3c88dadd"}')
+        document.head.append(beacon)
+      }
+    </script>
   </head>
   <body>
     <div id="app"></div>
