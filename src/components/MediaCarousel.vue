@@ -8,9 +8,40 @@ import ReelViewer from './ReelViewer.vue'
 const props = defineProps<{ items: Media[]; title: string }>()
 
 const track = useTemplateRef('track')
-const current = ref(0)
 // reels verticales: el slider es más alto y cada uno lleva su texto
 const reels = computed(() => props.items.some((m) => m.type === 'video'))
+
+// Los reels dan la vuelta: hay una copia del último delante del primero y otra del primero al final.
+// Al detenerse en una copia se salta, sin que se note, al original.
+const loop = computed(() => reels.value && props.items.length > 1)
+const offset = computed(() => (loop.value ? 1 : 0))
+const slots = computed(() => {
+  const real = props.items.map((item, i) => ({ item, i, key: `${i}`, copy: false }))
+  if (!loop.value) return real
+  const first = real[0]!
+  const last = real[real.length - 1]!
+  return [{ ...last, key: 'before', copy: true }, ...real, { ...first, key: 'after', copy: true }]
+})
+/** Hueco que se ve (contando las copias) y vídeo o imagen al que corresponde. */
+const position = ref(offset.value)
+const current = computed(() => (position.value - offset.value + props.items.length) % props.items.length)
+const jumping = ref(false)
+let settleTimer = 0
+let animating = false
+
+function place(slot: number) {
+  const el = track.value!
+  position.value = slot
+  el.scrollLeft = slot * el.clientWidth
+}
+
+/** Si se está en una copia, pasa al original. */
+function unwrap() {
+  if (!loop.value || position.value === current.value + offset.value) return
+  jumping.value = true // sin transición: es la misma imagen en el mismo sitio
+  place(current.value + offset.value)
+  requestAnimationFrame(() => requestAnimationFrame(() => (jumping.value = false)))
+}
 
 // pantalla completa: recorre solo los vídeos
 const videos = computed(() => props.items.filter((m) => m.type === 'video'))
@@ -34,8 +65,9 @@ function follow(index: number) {
   const i = props.items.indexOf(videos.value[index]!)
   const el = track.value!
   cancelAnimationFrame(frame)
-  el.scrollLeft = i * el.clientWidth
-  current.value = i
+  animating = false
+  el.style.scrollSnapType = ''
+  place(i + offset.value)
 }
 const viewerOrigin = () => slides.get(current.value)?.rect()
 
@@ -47,9 +79,12 @@ async function closeViewer({ index, time, playing }: { index: number; time: numb
   slides.get(i)?.resume(time, playing)
 }
 
-// al pasar a otro, el que estaba sonando se pausa
+// al pasar a otro, el que estaba sonando se pausa y, ya fuera de la vista, vuelve al principio
+let rewindTimer = 0
 watch(current, () => {
   slides.forEach((slide, i) => i !== current.value && slide.pause())
+  clearTimeout(rewindTimer)
+  rewindTimer = window.setTimeout(() => slides.forEach((slide, i) => i !== current.value && slide.rewind()), 700)
 })
 
 const DURATION = 600
@@ -57,13 +92,15 @@ let frame = 0
 
 // Se anima a mano: el scroll suave del navegador se desactiva si el sistema
 // tiene las animaciones apagadas, y el slider debe moverse siempre.
-function goTo(index: number) {
+function goTo(slot: number) {
   const el = track.value
   if (!el) return
-  const target = Math.max(0, Math.min(index, props.items.length - 1))
+  const target = Math.max(0, Math.min(slot, slots.value.length - 1))
   const from = el.scrollLeft
   const distance = target * el.clientWidth - from
   cancelAnimationFrame(frame)
+  clearTimeout(settleTimer)
+  animating = true
   el.style.scrollSnapType = 'none' // si no, el ajuste automático salta al destino
   const start = performance.now()
   const step = (now: number) => {
@@ -71,50 +108,82 @@ function goTo(index: number) {
     const eased = t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2
     el.scrollLeft = from + distance * eased
     if (t < 1) frame = requestAnimationFrame(step)
-    else el.style.scrollSnapType = ''
+    else {
+      el.style.scrollSnapType = ''
+      animating = false
+      position.value = target
+      unwrap()
+    }
   }
   frame = requestAnimationFrame(step)
+}
+
+/** Anterior (-1) o siguiente (1). */
+function move(by: number) {
+  if (!animating) unwrap()
+  goTo(position.value + by)
 }
 
 // el desplazamiento es nativo (dedo o trackpad); aquí solo se anota en cuál estamos
 function onScroll() {
   const el = track.value!
-  current.value = Math.round(el.scrollLeft / el.clientWidth)
+  if (!el.clientWidth) return
+  position.value = Math.round(el.scrollLeft / el.clientWidth)
+  clearTimeout(settleTimer)
+  if (animating) return
+  settleTimer = window.setTimeout(() => {
+    if (Math.abs(el.scrollLeft - position.value * el.clientWidth) < 2) unwrap()
+  }, 120)
 }
 
 function onKey(event: KeyboardEvent) {
   if (viewer.value) return
-  if (event.key === 'ArrowLeft') goTo(current.value - 1)
-  else if (event.key === 'ArrowRight') goTo(current.value + 1)
+  if (event.key === 'ArrowLeft') move(-1)
+  else if (event.key === 'ArrowRight') move(1)
   else return
   event.preventDefault()
 }
-onMounted(() => window.addEventListener('keydown', onKey))
+// al montarse (el diálogo aún no tiene tamaño) y al cambiar la ventana, se recoloca
+const resize = new ResizeObserver(() => place(position.value))
+onMounted(() => {
+  window.addEventListener('keydown', onKey)
+  resize.observe(track.value!)
+})
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKey)
   cancelAnimationFrame(frame)
+  clearTimeout(settleTimer)
+  clearTimeout(rewindTimer)
+  resize.disconnect()
 })
 </script>
 
 <template>
   <div class="carousel" role="group" aria-roledescription="carousel" :aria-label="title">
     <div class="viewport">
-      <div ref="track" class="track" :class="{ reels }" @scroll.passive="onScroll">
+      <div ref="track" class="track" :class="{ reels, jumping }" @scroll.passive="onScroll">
         <div
-          v-for="(item, i) in items"
-          :key="i"
+          v-for="(slot, n) in slots"
+          :key="slot.key"
           class="slide"
-          :class="{ active: i === current }"
-          :aria-label="`${i + 1} / ${items.length}`"
-          :inert="i !== current"
+          :class="{ active: n === position }"
+          :aria-label="`${slot.i + 1} / ${items.length}`"
+          :aria-hidden="slot.copy || undefined"
+          :inert="n !== position"
         >
-          <ReelSlide v-if="item.type === 'video'" :ref="(el) => setSlide(i, el)" :item="item" :near="Math.abs(i - current) <= 1" @fullscreen="openViewer(i)" />
+          <ReelSlide
+            v-if="slot.item.type === 'video'"
+            :ref="(el) => !slot.copy && setSlide(slot.i, el)"
+            :item="slot.item"
+            :near="!slot.copy && Math.abs(slot.i - current) <= 1"
+            @fullscreen="openViewer(slot.i)"
+          />
           <!-- el vídeo de YouTube solo existe mientras se ve, así deja de sonar al pasar -->
-          <ProjectMedia v-else-if="item.type === 'image' || i === current" :item="item" :title="title" />
+          <ProjectMedia v-else-if="slot.item.type === 'image' || slot.i === current" :item="slot.item" :title="title" />
         </div>
       </div>
-      <button class="arrow prev btn panel" aria-label="Previous" :disabled="current === 0" @click="goTo(current - 1)">‹</button>
-      <button class="arrow next btn panel" aria-label="Next" :disabled="current === items.length - 1" @click="goTo(current + 1)">›</button>
+      <button class="arrow prev btn panel" aria-label="Previous" :disabled="!loop && current === 0" @click="move(-1)">‹</button>
+      <button class="arrow next btn panel" aria-label="Next" :disabled="!loop && current === items.length - 1" @click="move(1)">›</button>
     </div>
     <div class="bar">
       <div class="dots">
@@ -124,7 +193,7 @@ onBeforeUnmount(() => {
           class="dot"
           :aria-label="`Go to ${i + 1}`"
           :aria-current="i === current"
-          @click="goTo(i)"
+          @click="goTo(i + offset)"
         ></button>
       </div>
       <span class="counter" aria-live="polite">{{ current + 1 }} / {{ items.length }}</span>
@@ -151,6 +220,9 @@ onBeforeUnmount(() => {
   aspect-ratio: auto;
   height: min(76vh, 680px);
   max-height: none;
+}
+.jumping .slide > :deep(*) {
+  transition: none;
 }
 .slide {
   display: flex;

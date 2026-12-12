@@ -24,6 +24,9 @@ defineExpose({
   rect: () => video.value!.getBoundingClientRect(),
   state: () => ({ time: video.value!.currentTime, playing: !video.value!.paused }),
   pause: () => video.value?.pause(),
+  rewind() {
+    if (video.value?.currentTime) video.value.currentTime = 0
+  },
   resume(time: number, playing: boolean) {
     const v = video.value!
     // con preload="none" la posición solo se puede fijar cuando hay datos

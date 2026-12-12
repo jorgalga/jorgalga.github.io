@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Pantalla completa de los reels.
-// Deslizar a los lados (o flechas): cambia. Hacia arriba (o Esc): sale. Toque (o espacio): pausa.
+// Deslizar a los lados (o flechas): cambia. Hacia arriba o hacia abajo (o Esc): sale. Toque (o espacio): pausa.
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch, watchEffect } from 'vue'
 import type { Media } from '../content/schema'
 import { muted } from '../reelSound'
@@ -31,9 +31,24 @@ const zooming = ref(true)
 const drag = ref({ x: 0, y: 0 })
 const sliding = ref(false)
 
-// solo existen el actual y sus vecinos, ya cargados; al cambiar, se reutilizan
-const near = computed(() =>
-  props.items.map((media, i) => ({ media, i })).filter(({ i }) => Math.abs(i - index.value) <= 1),
+// La lista da la vuelta: el anterior al primero es el último.
+const side = ref(1) // con solo dos vídeos, a qué lado asoma el otro
+/** A cuántos huecos del actual está cada vídeo (-1 el anterior, 1 el siguiente). */
+function place(i: number) {
+  const total = props.items.length
+  const ahead = (i - index.value + total) % total
+  if (total === 2 && ahead) return side.value
+  return ahead > total / 2 ? ahead - total : ahead
+}
+// Los elementos de todos existen desde que se abre el visor (ver onMounted), pero solo
+// se descargan el actual y sus vecinos, y los que ya se han visto.
+const seen = new Set<number>()
+const slides = computed(() =>
+  props.items.map((media, i) => {
+    const at = place(i)
+    if (Math.abs(at) <= 1) seen.add(i)
+    return { media, i, at, load: seen.has(i) }
+  }),
 )
 const videos = new Map<number, HTMLVideoElement>()
 const setVideo = (i: number, el: unknown) => {
@@ -55,7 +70,13 @@ function wake() {
 }
 
 function play(i = index.value) {
-  videos.get(i)?.play().catch(() => {})
+  const v = videos.get(i)
+  v?.play().catch((error: DOMException) => {
+    // el navegador no deja arrancar con sonido: se arranca en silencio y el botón lo devuelve
+    if (error.name !== 'NotAllowedError') return
+    muted.value = v.muted = true
+    v.play().catch(() => {})
+  })
 }
 
 function toggle() {
@@ -76,8 +97,10 @@ function settle() {
 }
 
 async function go(step: number) {
-  const next = index.value + step
-  if (next < 0 || next >= props.items.length) return settle()
+  const total = props.items.length
+  if (total < 2) return settle()
+  const next = (index.value + step + total) % total
+  side.value = -step // el que se deja atrás queda al otro lado
   const previous = videos.get(index.value)
   play(next) // dentro del mismo gesto, para que el móvil deje sonar
   // las posiciones saltan un ancho: se compensa para que no se note
@@ -168,9 +191,10 @@ function move(event: PointerEvent) {
   if (!touch || event.pointerId !== touch.id) return
   let x = event.clientX - touch.x
   const y = event.clientY - touch.y
-  // se mueve en un solo eje, siguiendo al dedo; en los extremos cuesta más
-  if (Math.abs(x) <= Math.abs(y)) return void (drag.value = { x: 0, y: Math.min(y, 0) })
-  if ((x > 0 && index.value === 0) || (x < 0 && index.value === props.items.length - 1)) x /= 3
+  // se mueve en un solo eje, siguiendo al dedo
+  if (Math.abs(x) <= Math.abs(y)) return void (drag.value = { x: 0, y })
+  if (x) side.value = x > 0 ? -1 : 1
+  if (props.items.length < 2) x /= 3
   drag.value = { x, y: 0 }
 }
 function up(event: PointerEvent) {
@@ -184,7 +208,7 @@ function up(event: PointerEvent) {
   } else if (Math.abs(x) > Math.abs(y)) {
     if (Math.abs(x) > 50) go(x < 0 ? 1 : -1)
     else settle()
-  } else if (y < -70) close()
+  } else if (Math.abs(y) > 70) close()
   else settle()
 }
 function cancel() {
@@ -195,7 +219,7 @@ function cancel() {
 function onKey(event: KeyboardEvent) {
   if (event.key === 'ArrowLeft') go(-1)
   else if (event.key === 'ArrowRight') go(1)
-  else if (event.key === 'ArrowUp') close()
+  else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') close()
   else if (event.key === ' ' && !(event.target instanceof HTMLButtonElement)) toggle()
   else return
   event.preventDefault()
@@ -204,6 +228,9 @@ function onKey(event: KeyboardEvent) {
 onMounted(async () => {
   dialog.value!.showModal()
   document.addEventListener('fullscreenchange', onFullscreen)
+  // Safari solo deja sonar a los vídeos tocados durante un gesto, y deslizar no cuenta:
+  // se preparan todos ahora, dentro de la pulsación que ha abierto el visor
+  videos.forEach((v) => v.load())
   const v = videos.get(index.value)!
   video.value = v
   v.currentTime = props.time
@@ -238,13 +265,13 @@ onBeforeUnmount(() => {
         <div ref="strip" class="strip">
           <div class="track" :class="{ sliding }" :style="{ translate: `${drag.x}px ${drag.y}px` }">
             <video
-              v-for="{ media, i } in near"
+              v-for="{ media, i, at, load } in slides"
               :key="media.src"
               :ref="(el) => setVideo(i, el)"
-              :class="{ side: i !== index }"
-              :style="{ left: `${(i - index) * 100}%`, backgroundImage: `url(${media.start ?? media.poster})` }"
-              :src="media.src"
-              preload="auto"
+              :class="{ side: i !== index, far: Math.abs(at) > 1 }"
+              :style="{ left: `${at * 100}%`, backgroundImage: load ? `url(${media.start ?? media.poster})` : undefined }"
+              :src="load ? media.src : undefined"
+              :preload="Math.abs(at) <= 1 ? 'auto' : 'none'"
               playsinline
               @play="onState(i, $event)"
               @pause="onState(i, $event)"
@@ -312,6 +339,9 @@ video {
   object-fit: contain;
   /* el primer fotograma va detrás: el vídeo lo tapa al pintar, sin cambiar de imagen */
   background: center / contain no-repeat;
+}
+.far {
+  visibility: hidden;
 }
 /* mientras crece o encoge solo se ve el vídeo actual */
 .zooming .side,

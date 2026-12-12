@@ -12,6 +12,12 @@ media:
     caption: "“May the armies be only in fiction”. ⚔️🎬 Fan art of Saruman’s Uruk-hai leaving Isengard. Made with love with Blender."
     link: "https://www.instagram.com/p/C8WJ5IUtJMa/"
   - type: video
+    src: "/static/reels/rampage-rally-evolution.mp4"
+    poster: "/static/reels/rampage-rally-evolution.jpg"
+    start: "/static/reels/rampage-rally-evolution-start.jpg"
+    caption: "Rampage Rally Challenge: 60 hours work evolution."
+    link: "https://www.instagram.com/p/DOEVlUijIZ5/"
+  - type: video
     src: "/static/reels/dc3-plane-wreck.mp4"
     poster: "/static/reels/dc3-plane-wreck.jpg"
     start: "/static/reels/dc3-plane-wreck-start.jpg"
