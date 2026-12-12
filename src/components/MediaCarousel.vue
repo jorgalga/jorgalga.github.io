@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import type { Media } from '../content/schema'
 import ProjectMedia from './ProjectMedia.vue'
+import ReelSlide from './ReelSlide.vue'
+import ReelViewer from './ReelViewer.vue'
 
 const props = defineProps<{ items: Media[]; title: string }>()
 
@@ -10,9 +12,38 @@ const current = ref(0)
 // reels verticales: el slider es más alto y cada uno lleva su texto
 const reels = computed(() => props.items.some((m) => m.type === 'video'))
 
+// pantalla completa: recorre solo los vídeos
+const videos = computed(() => props.items.filter((m) => m.type === 'video'))
+const slides = new Map<number, InstanceType<typeof ReelSlide>>()
+const setSlide = (i: number, slide: unknown) => {
+  if (slide) slides.set(i, slide as InstanceType<typeof ReelSlide>)
+  else slides.delete(i)
+}
+const viewer = ref<{ start: number; time: number; autoplay: boolean }>()
+
+function openViewer(i: number) {
+  const slide = slides.get(i)!
+  const { time, playing } = slide.state()
+  slide.pause()
+  const start = videos.value.indexOf(props.items[i] as (typeof videos.value)[number])
+  viewer.value = { start, time, autoplay: playing || !time }
+}
+
+// al salir, la ficha se queda en el vídeo que se estaba viendo
+async function closeViewer({ index, time, playing }: { index: number; time: number; playing: boolean }) {
+  viewer.value = undefined
+  const i = props.items.indexOf(videos.value[index]!)
+  const el = track.value!
+  cancelAnimationFrame(frame)
+  el.scrollLeft = i * el.clientWidth
+  current.value = i
+  await nextTick()
+  slides.get(i)?.resume(time, playing)
+}
+
 // al pasar a otro, el que estaba sonando se pausa
 watch(current, () => {
-  track.value?.querySelectorAll('video').forEach((video) => video.pause())
+  slides.forEach((slide, i) => i !== current.value && slide.pause())
 })
 
 const DURATION = 600
@@ -46,6 +77,7 @@ function onScroll() {
 }
 
 function onKey(event: KeyboardEvent) {
+  if (viewer.value) return
   if (event.key === 'ArrowLeft') goTo(current.value - 1)
   else if (event.key === 'ArrowRight') goTo(current.value + 1)
   else return
@@ -70,13 +102,7 @@ onBeforeUnmount(() => {
           :aria-label="`${i + 1} / ${items.length}`"
           :inert="i !== current"
         >
-          <figure v-if="item.type === 'video'" class="reel">
-            <video :src="item.src" :poster="item.poster" controls playsinline preload="none"></video>
-            <figcaption v-if="item.caption || item.link">
-              <span v-if="item.caption">{{ item.caption }}</span>
-              <a v-if="item.link" :href="item.link" target="_blank" rel="noopener">View on Instagram ↗</a>
-            </figcaption>
-          </figure>
+          <ReelSlide v-if="item.type === 'video'" :ref="(el) => setSlide(i, el)" :item="item" @fullscreen="openViewer(i)" />
           <!-- el vídeo de YouTube solo existe mientras se ve, así deja de sonar al pasar -->
           <ProjectMedia v-else-if="item.type === 'image' || i === current" :item="item" :title="title" />
         </div>
@@ -97,6 +123,7 @@ onBeforeUnmount(() => {
       </div>
       <span class="counter" aria-live="polite">{{ current + 1 }} / {{ items.length }}</span>
     </div>
+    <ReelViewer v-if="viewer" :items="videos" v-bind="viewer" @close="closeViewer" />
   </div>
 </template>
 
@@ -118,46 +145,6 @@ onBeforeUnmount(() => {
   aspect-ratio: auto;
   height: min(76vh, 680px);
   max-height: none;
-}
-.reel {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  width: min(100%, 520px);
-  height: 100%;
-  margin: 0;
-  padding: 20px 24px;
-}
-.reel video {
-  flex: 1 1 0;
-  min-height: 0;
-  max-width: 100%;
-  aspect-ratio: 9 / 16;
-  background: black;
-  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
-}
-.reel figcaption {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  gap: 4px;
-  width: 100%;
-  height: 8.6em;
-  color: var(--muted);
-  font-size: 0.8rem;
-  line-height: 1.4;
-}
-/* el texto largo se desplaza dentro de su hueco; el enlace siempre se ve */
-.reel figcaption span {
-  flex: 1 1 0;
-  min-height: 0;
-  overflow-y: auto;
-  scrollbar-width: thin;
-}
-.reel figcaption a {
-  flex: none;
-  font-weight: 700;
 }
 .slide {
   display: flex;
