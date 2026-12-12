@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import type { Media } from '../content/schema'
+import ImageViewer from './ImageViewer.vue'
 import ProjectMedia from './ProjectMedia.vue'
 import ReelSlide from './ReelSlide.vue'
 import ReelViewer from './ReelViewer.vue'
@@ -41,6 +42,23 @@ function unwrap() {
   jumping.value = true // sin transición: es la misma imagen en el mismo sitio
   place(current.value + offset.value)
   requestAnimationFrame(() => requestAnimationFrame(() => (jumping.value = false)))
+}
+
+// pantalla completa de las fotos: recorre solo las imágenes
+const images = computed(() =>
+  props.items.flatMap((m) => (m.type === 'image' ? [{ src: m.src, alt: m.alt ?? props.title }] : [])),
+)
+const zoomed = ref<number>()
+const imageItems = () => props.items.filter((m) => m.type === 'image')
+const openImage = (i: number) => (zoomed.value = imageItems().indexOf(props.items[i] as ReturnType<typeof imageItems>[number]))
+// al salir, la ficha se queda en la foto que se estaba viendo
+function closeImage(n: number) {
+  zoomed.value = undefined
+  const i = props.items.indexOf(imageItems()[n]!)
+  cancelAnimationFrame(frame)
+  animating = false
+  track.value!.style.scrollSnapType = ''
+  place(i + offset.value)
 }
 
 // pantalla completa: recorre solo los vídeos
@@ -142,7 +160,7 @@ function onScroll() {
 
 function onKey(event: KeyboardEvent) {
   // mientras se escribe (la nota de opinión), las flechas mueven el cursor, no el carrusel
-  if (viewer.value || (event.target as HTMLElement).closest('input, textarea')) return
+  if (viewer.value || zoomed.value !== undefined || (event.target as HTMLElement).closest('input, textarea')) return
   if (event.key === 'ArrowLeft') move(-1)
   else if (event.key === 'ArrowRight') move(1)
   else return
@@ -184,7 +202,10 @@ onBeforeUnmount(() => {
             @fullscreen="openViewer(slot.i)"
           />
           <!-- el vídeo de YouTube solo existe mientras se ve, así deja de sonar al pasar -->
-          <ProjectMedia v-else-if="slot.item.type === 'image' || slot.i === current" :item="slot.item" :title="title" />
+          <button v-else-if="slot.item.type === 'image'" type="button" class="photo" aria-label="View image full screen" @click="openImage(slot.i)">
+            <ProjectMedia :item="slot.item" :title="title" />
+          </button>
+          <ProjectMedia v-else-if="slot.i === current" :item="slot.item" :title="title" />
         </div>
       </div>
       <button class="arrow prev btn panel" aria-label="Previous" :disabled="!loop && current === 0" @click="move(-1)">‹</button>
@@ -203,6 +224,7 @@ onBeforeUnmount(() => {
       </div>
       <span class="counter" aria-live="polite">{{ current + 1 }} / {{ items.length }}</span>
     </div>
+    <ImageViewer v-if="zoomed !== undefined" :images="images" :start="zoomed" @close="closeImage" />
     <ReelViewer v-if="viewer" :items="videos" v-bind="viewer" :origin="viewerOrigin" @change="follow" @close="closeViewer" />
   </div>
 </template>
@@ -225,6 +247,14 @@ onBeforeUnmount(() => {
   aspect-ratio: auto;
   height: min(76vh, 680px);
   max-height: none;
+}
+.photo {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
 }
 .jumping .slide > :deep(*) {
   transition: none;

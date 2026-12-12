@@ -49,8 +49,7 @@ onBeforeUnmount(() => document.body.classList.remove('no-scroll'))
           <ProjectMedia v-else :item="project.media[0]!" :title="project.title" />
           <ImageViewer
             v-if="zoomed && project.media[0]?.type === 'image'"
-            :src="project.media[0].src"
-            :alt="project.media[0].alt ?? project.title"
+            :images="[{ src: project.media[0].src, alt: project.media[0].alt ?? project.title }]"
             @close="zoomed = false"
           />
         </div>
