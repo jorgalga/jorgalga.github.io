@@ -29,14 +29,20 @@ function openViewer(i: number) {
   viewer.value = { start, time, autoplay: playing || !time }
 }
 
-// al salir, la ficha se queda en el vídeo que se estaba viendo
-async function closeViewer({ index, time, playing }: { index: number; time: number; playing: boolean }) {
-  viewer.value = undefined
+// la ficha sigue por detrás al visor: al salir, se queda en el vídeo que se estaba viendo
+function follow(index: number) {
   const i = props.items.indexOf(videos.value[index]!)
   const el = track.value!
   cancelAnimationFrame(frame)
   el.scrollLeft = i * el.clientWidth
   current.value = i
+}
+const viewerOrigin = () => slides.get(current.value)?.rect()
+
+async function closeViewer({ index, time, playing }: { index: number; time: number; playing: boolean }) {
+  viewer.value = undefined
+  follow(index)
+  const i = current.value
   await nextTick()
   slides.get(i)?.resume(time, playing)
 }
@@ -102,7 +108,7 @@ onBeforeUnmount(() => {
           :aria-label="`${i + 1} / ${items.length}`"
           :inert="i !== current"
         >
-          <ReelSlide v-if="item.type === 'video'" :ref="(el) => setSlide(i, el)" :item="item" @fullscreen="openViewer(i)" />
+          <ReelSlide v-if="item.type === 'video'" :ref="(el) => setSlide(i, el)" :item="item" :near="Math.abs(i - current) <= 1" @fullscreen="openViewer(i)" />
           <!-- el vídeo de YouTube solo existe mientras se ve, así deja de sonar al pasar -->
           <ProjectMedia v-else-if="item.type === 'image' || i === current" :item="item" :title="title" />
         </div>
@@ -123,7 +129,7 @@ onBeforeUnmount(() => {
       </div>
       <span class="counter" aria-live="polite">{{ current + 1 }} / {{ items.length }}</span>
     </div>
-    <ReelViewer v-if="viewer" :items="videos" v-bind="viewer" @close="closeViewer" />
+    <ReelViewer v-if="viewer" :items="videos" v-bind="viewer" :origin="viewerOrigin" @change="follow" @close="closeViewer" />
   </div>
 </template>
 

@@ -254,7 +254,7 @@ export function projectContent(): Plugin {
       checkFiles([
         data.cover?.image,
         data.cover?.hover,
-        ...data.media.flatMap((m) => (m.type === 'image' ? [m.src] : m.type === 'video' ? [m.src, m.poster] : [])),
+        ...data.media.flatMap((m) => (m.type === 'image' ? [m.src] : m.type === 'video' ? [m.src, m.poster, ...(m.start ? [m.start] : [])] : [])),
       ])
 
       const project = { ...data, file: fileName, id: name![1]!.toUpperCase(), slug: name![2]!.toLowerCase(), html }

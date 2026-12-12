@@ -27,6 +27,8 @@ const media = z.discriminatedUnion('type', [
     type: z.literal('video'),
     src: localFile,
     poster: localFile,
+    /** Primer fotograma: es lo que asoma al deslizar en pantalla completa */
+    start: localFile.optional(),
     caption: z.string().optional(),
     /** Dónde está publicado (p. ej. Instagram) */
     link: url.optional(),

@@ -116,6 +116,7 @@ collections:
             fields:
               - { label: 'Video (MP4, H.264, compressed)', name: src, widget: file, media_folder: /public/static/reels, public_folder: /static/reels }
               - { label: Poster image, name: poster, widget: image, media_folder: /public/static/reels, public_folder: /static/reels }
+              - { label: 'First frame (optional, shown while swiping)', name: start, widget: image, required: false, media_folder: /public/static/reels, public_folder: /static/reels }
               - { label: Text, name: caption, widget: text, required: false }
               - { label: Link to the original post, name: link, widget: string, required: false }
           - label: YouTube video

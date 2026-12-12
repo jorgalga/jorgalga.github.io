@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Pantalla completa de los reels.
 // Deslizar a los lados (o flechas): cambia. Hacia arriba (o Esc): sale. Toque (o espacio): pausa.
-import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watchEffect } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch, watchEffect } from 'vue'
 import type { Media } from '../content/schema'
 import { muted } from '../reelSound'
 import ReelControls from './ReelControls.vue'
@@ -11,22 +11,40 @@ const props = defineProps<{
   start: number
   time: number
   autoplay: boolean
+  /** Dónde está en la ficha el vídeo que se ve, para crecer desde ahí y volver */
+  origin: () => DOMRect | undefined
 }>()
-const emit = defineEmits<{ close: [state: { index: number; time: number; playing: boolean }] }>()
+const emit = defineEmits<{
+  change: [index: number]
+  close: [state: { index: number; time: number; playing: boolean }]
+}>()
 
 const dialog = useTemplateRef('dialog')
 const stage = useTemplateRef('stage')
-const video = useTemplateRef('video')
+const strip = useTemplateRef('strip')
+const backdrop = useTemplateRef('backdrop')
 const index = ref(props.start)
 const item = computed(() => props.items[index.value]!)
 const paused = ref(true)
 const idle = ref(false)
+const zooming = ref(true)
 const drag = ref({ x: 0, y: 0 })
-const from = ref('')
+const sliding = ref(false)
 
-watchEffect(() => {
-  if (video.value) video.value.muted = muted.value
-})
+// solo existen el actual y sus vecinos, ya cargados; al cambiar, se reutilizan
+const near = computed(() =>
+  props.items.map((media, i) => ({ media, i })).filter(({ i }) => Math.abs(i - index.value) <= 1),
+)
+const videos = new Map<number, HTMLVideoElement>()
+const setVideo = (i: number, el: unknown) => {
+  if (!el) return void videos.delete(i)
+  const video = el as HTMLVideoElement
+  video.muted = muted.value
+  videos.set(i, video)
+}
+const video = shallowRef<HTMLVideoElement | null>(null)
+watch(index, () => (video.value = videos.get(index.value) ?? null), { flush: 'post' })
+watchEffect(() => videos.forEach((v) => (v.muted = muted.value)))
 
 // los controles se desvanecen solos; en pausa se quedan
 let timer = 0
@@ -36,8 +54,8 @@ function wake() {
   timer = window.setTimeout(() => (idle.value = true), 2500)
 }
 
-function play() {
-  video.value?.play().catch(() => {})
+function play(i = index.value) {
+  videos.get(i)?.play().catch(() => {})
 }
 
 function toggle() {
@@ -46,63 +64,129 @@ function toggle() {
   wake()
 }
 
-function go(step: number) {
+function onState(i: number, event: Event) {
+  if (i === index.value) paused.value = (event.target as HTMLVideoElement).paused
+}
+
+/** La tira vuelve a su sitio con una transición. */
+function settle() {
+  void strip.value?.offsetWidth // fija la posición de partida antes de animar
+  sliding.value = true
+  drag.value = { x: 0, y: 0 }
+}
+
+async function go(step: number) {
   const next = index.value + step
-  const v = video.value
-  if (!v || next < 0 || next >= props.items.length) return
+  if (next < 0 || next >= props.items.length) return settle()
+  const previous = videos.get(index.value)
+  play(next) // dentro del mismo gesto, para que el móvil deje sonar
+  // las posiciones saltan un ancho: se compensa para que no se note
+  sliding.value = false
+  drag.value = { x: drag.value.x + step * stage.value!.clientWidth, y: 0 }
   index.value = next
-  from.value = step > 0 ? 'from-right' : 'from-left'
-  // el origen se cambia a mano para poder arrancar dentro del mismo gesto
-  v.poster = item.value.poster
-  v.src = item.value.src
-  play()
+  paused.value = videos.get(next)?.paused ?? true
+  emit('change', next)
   wake()
+  await nextTick()
+  settle()
+  if (previous) {
+    previous.pause()
+    previous.currentTime = 0 // al volver se ve desde el primer fotograma
+  }
+}
+
+const ZOOM = { duration: 320, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' }
+
+/** Cómo hay que colocar la tira para que el vídeo coincida con el de la ficha. */
+function small() {
+  const rect = props.origin()
+  const box = stage.value!.getBoundingClientRect()
+  if (!rect?.width) return 'scale(0.85)'
+  const ratio = video.value?.videoWidth ? video.value.videoWidth / video.value.videoHeight : 9 / 16
+  const scale = rect.width / Math.min(box.width, box.height * ratio)
+  const x = rect.left + rect.width / 2 - (box.left + box.width / 2)
+  const y = rect.top + rect.height / 2 - (box.top + box.height / 2)
+  return `translate(${x}px, ${y}px) scale(${scale})`
+}
+
+async function zoom(open: boolean) {
+  zooming.value = true
+  const frames = [small(), 'none']
+  const fade = [0, 1]
+  const options: KeyframeAnimationOptions = { ...ZOOM, fill: 'both' }
+  if (!open) {
+    frames.reverse()
+    fade.reverse()
+  }
+  backdrop.value!.animate({ opacity: fade }, options)
+  const animation = strip.value!.animate({ transform: frames }, options)
+  await animation.finished.catch(() => {})
+  if (open) {
+    animation.cancel()
+    zooming.value = false
+  }
 }
 
 let closed = false
-function close() {
+let leaving = false
+async function close() {
   if (closed) return
   closed = true
   const v = video.value
   const state = { index: index.value, time: v?.currentTime ?? 0, playing: !!v && !v.paused }
+  sliding.value = false
+  drag.value = { x: 0, y: 0 }
+  if (document.fullscreenElement) {
+    leaving = true
+    await document.exitFullscreen().catch(() => {})
+    // la ventana tarda un instante en recuperar su tamaño
+    await new Promise((done) => setTimeout(done, 80))
+  }
+  await zoom(false)
   v?.pause()
-  if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
   dialog.value?.close()
   emit('close', state)
 }
 
 // salir de la pantalla completa (Esc, botón atrás…) también cierra el visor
 const onFullscreen = () => {
-  if (!document.fullscreenElement) close()
+  if (!document.fullscreenElement && !leaving) close()
 }
 
-let origin: { x: number; y: number; id: number } | undefined
+let touch: { x: number; y: number; id: number } | undefined
 function down(event: PointerEvent) {
-  if (!event.isPrimary || event.button > 0) return
-  origin = { x: event.clientX, y: event.clientY, id: event.pointerId }
+  if (closed || !event.isPrimary || event.button > 0) return
+  touch = { x: event.clientX, y: event.clientY, id: event.pointerId }
+  sliding.value = false
   stage.value?.setPointerCapture(event.pointerId)
 }
 function move(event: PointerEvent) {
   if (event.pointerType === 'mouse') wake()
-  if (!origin || event.pointerId !== origin.id) return
-  const x = event.clientX - origin.x
-  const y = event.clientY - origin.y
-  // se mueve en un solo eje, siguiendo al dedo
-  drag.value = Math.abs(x) > Math.abs(y) ? { x, y: 0 } : { x: 0, y: Math.min(y, 0) }
+  if (!touch || event.pointerId !== touch.id) return
+  let x = event.clientX - touch.x
+  const y = event.clientY - touch.y
+  // se mueve en un solo eje, siguiendo al dedo; en los extremos cuesta más
+  if (Math.abs(x) <= Math.abs(y)) return void (drag.value = { x: 0, y: Math.min(y, 0) })
+  if ((x > 0 && index.value === 0) || (x < 0 && index.value === props.items.length - 1)) x /= 3
+  drag.value = { x, y: 0 }
 }
 function up(event: PointerEvent) {
-  if (!origin || event.pointerId !== origin.id) return
-  const x = event.clientX - origin.x
-  const y = event.clientY - origin.y
-  cancel()
-  if (Math.hypot(x, y) < 10) toggle()
-  else if (Math.abs(x) > Math.abs(y)) {
+  if (!touch || event.pointerId !== touch.id) return
+  const x = event.clientX - touch.x
+  const y = event.clientY - touch.y
+  touch = undefined
+  if (Math.hypot(x, y) < 10) {
+    settle()
+    toggle()
+  } else if (Math.abs(x) > Math.abs(y)) {
     if (Math.abs(x) > 50) go(x < 0 ? 1 : -1)
+    else settle()
   } else if (y < -70) close()
+  else settle()
 }
 function cancel() {
-  origin = undefined
-  drag.value = { x: 0, y: 0 }
+  touch = undefined
+  settle()
 }
 
 function onKey(event: KeyboardEvent) {
@@ -114,18 +198,18 @@ function onKey(event: KeyboardEvent) {
   event.preventDefault()
 }
 
-onMounted(() => {
+onMounted(async () => {
   dialog.value!.showModal()
-  // Pantalla completa de verdad donde se pueda; si no (iPhone), el diálogo ya cubre la ventana
-  stage.value!.requestFullscreen?.().catch(() => {})
   document.addEventListener('fullscreenchange', onFullscreen)
-  const v = video.value!
-  v.muted = muted.value
-  v.src = item.value.src
+  const v = videos.get(index.value)!
+  video.value = v
   v.currentTime = props.time
   if (props.autoplay) play()
   stage.value!.focus()
   wake()
+  await zoom(true)
+  // Pantalla completa de verdad donde se pueda; si no (iPhone), el diálogo ya cubre la ventana
+  if (!closed) stage.value?.requestFullscreen?.().catch(() => {})
 })
 onBeforeUnmount(() => {
   clearTimeout(timer)
@@ -140,24 +224,32 @@ onBeforeUnmount(() => {
       <div
         ref="stage"
         class="stage"
-        :class="{ idle: idle && !paused }"
+        :class="{ idle: idle && !paused, zooming }"
         tabindex="-1"
         @pointerdown="down"
         @pointermove="move"
         @pointerup="up"
         @pointercancel="cancel"
       >
-        <video
-          ref="video"
-          :class="from"
-          :style="{ translate: `${drag.x}px ${drag.y}px` }"
-          :poster="items[start]!.poster"
-          playsinline
-          @play="paused = false"
-          @pause="paused = true"
-          @ended="paused = true"
-          @animationend="from = ''"
-        ></video>
+        <div ref="backdrop" class="backdrop"></div>
+        <div ref="strip" class="strip">
+          <div class="track" :class="{ sliding }" :style="{ translate: `${drag.x}px ${drag.y}px` }">
+            <video
+              v-for="{ media, i } in near"
+              :key="media.src"
+              :ref="(el) => setVideo(i, el)"
+              :class="{ side: i !== index }"
+              :style="{ left: `${(i - index) * 100}%` }"
+              :src="media.src"
+              :poster="media.start ?? media.poster"
+              preload="auto"
+              playsinline
+              @play="onState(i, $event)"
+              @pause="onState(i, $event)"
+              @ended="onState(i, $event)"
+            ></video>
+          </div>
+        </div>
 
         <button type="button" class="close" aria-label="Close full screen" @pointerdown.stop @pointerup.stop @click="close">✕</button>
 
@@ -183,35 +275,45 @@ onBeforeUnmount(() => {
   margin: 0;
   padding: 0;
   border: 0;
-  background: black;
+  background: transparent;
   color: white;
+}
+.viewer::backdrop {
+  background: transparent;
 }
 .stage {
   position: relative;
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: black;
   outline: none;
   touch-action: none;
   user-select: none;
 }
+.backdrop,
+.strip,
+.track {
+  position: absolute;
+  inset: 0;
+}
+.backdrop {
+  background: black;
+}
+.track.sliding {
+  transition: translate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
 video {
+  position: absolute;
+  top: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;
 }
-.from-right {
-  animation: from-right 0.3s ease-out;
-}
-.from-left {
-  animation: from-left 0.3s ease-out;
-}
-@keyframes from-right {
-  from { transform: translateX(35%); opacity: 0.2; }
-}
-@keyframes from-left {
-  from { transform: translateX(-35%); opacity: 0.2; }
+/* mientras crece o encoge solo se ve el vídeo actual */
+.zooming .side,
+.zooming .close,
+.zooming .bottom {
+  visibility: hidden;
 }
 .close {
   position: absolute;

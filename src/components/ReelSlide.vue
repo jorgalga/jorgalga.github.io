@@ -5,7 +5,7 @@ import type { Media } from '../content/schema'
 import { muted } from '../reelSound'
 import ReelControls from './ReelControls.vue'
 
-defineProps<{ item: Extract<Media, { type: 'video' }> }>()
+defineProps<{ item: Extract<Media, { type: 'video' }>; near: boolean }>()
 const emit = defineEmits<{ fullscreen: [] }>()
 const video = useTemplateRef('video')
 const paused = ref(true)
@@ -21,6 +21,7 @@ function toggle() {
 }
 
 defineExpose({
+  rect: () => video.value!.getBoundingClientRect(),
   state: () => ({ time: video.value!.currentTime, playing: !video.value!.paused }),
   pause: () => video.value?.pause(),
   resume(time: number, playing: boolean) {
@@ -44,7 +45,7 @@ defineExpose({
         :src="item.src"
         :poster="item.poster"
         playsinline
-        preload="none"
+        :preload="near ? 'auto' : 'none'"
         @click="toggle"
         @play="paused = false"
         @pause="paused = true"
