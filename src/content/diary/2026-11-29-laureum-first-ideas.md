@@ -8,7 +8,7 @@ tags:
   - laureum
   - idea
   - godot
-cover: /static/diary/120_fiesta_cerca.png
+cover: /static/diary/laureum-first-ideas.jpg
 draft: false
 ---
 Laureum began as a way of revisiting a genre with more than thirty years of history: the depth of Freeciv as a simulation engine, with a visual side brought up to date thanks to Godot.
