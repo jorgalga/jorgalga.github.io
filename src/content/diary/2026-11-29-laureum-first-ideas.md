@@ -2,9 +2,14 @@
 title: "Laureum: where it all started"
 date: 2026-11-29
 project: PR202602-laureum
-tags: [laureum, idea, godot]
-summary: "Why Laureum exists: a love letter to the strategy games of my past, with a modern 3D look on top of an open-source engine."
-cover: "/static/projects/PR202602-8.jpg"
+summary: "Why Laureum exists: a love letter to the strategy games of my past,
+  with a modern 3D look on top of an open-source engine."
+tags:
+  - laureum
+  - idea
+  - godot
+cover: /static/diary/120_fiesta_cerca.png
+draft: false
 ---
 Laureum began as a way of revisiting a genre with more than thirty years of history: the depth of Freeciv as a simulation engine, with a visual side brought up to date thanks to Godot.
 
