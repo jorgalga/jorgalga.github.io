@@ -68,7 +68,7 @@ onBeforeUnmount(() => document.body.classList.remove('no-scroll'))
             <a v-for="link in project.links" :key="link.url" class="btn panel" :href="link.url" target="_blank" rel="noopener">{{ link.label }} ↗</a>
           </div>
           <!-- la opinión solo se pide en los proyectos personales (Lab) -->
-          <FeedbackNote v-if="project.type === 'personal'" :title="project.title" />
+          <FeedbackNote v-if="project.type === 'personal'" :title="project.title" support />
         </div>
       </div>
     </div>

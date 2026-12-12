@@ -6,7 +6,8 @@
 import { reactive, ref, shallowRef } from 'vue'
 import { site } from '../site'
 
-const props = defineProps<{ title: string }>()
+// `support`: enlace mínimo a Ko-fi al final de la línea
+const props = defineProps<{ title: string; support?: boolean }>()
 
 // `icon` va en el asunto del correo; en la web se dibuja `path`, de líneas rectas como el logo
 const REACTIONS = [
@@ -44,7 +45,8 @@ async function send() {
 </script>
 
 <template>
-  <div class="feedback">
+  <div class="feedback" :class="{ support }">
+    <a v-if="support" class="kofi" :href="site.kofi" target="_blank" rel="noopener">Support on Ko-fi ↗</a>
     <p v-if="status === 'sent'" class="thanks" role="status">Thanks for the note!</p>
     <template v-else>
       <div class="line" role="group" aria-label="What did you think?">
@@ -79,6 +81,31 @@ async function send() {
 <style scoped>
 .feedback {
   margin-top: 40px;
+}
+/* flota a la derecha de las reacciones; si no cabe, baja */
+.feedback.support {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 24px;
+}
+.kofi {
+  order: 1;
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-underline-offset: 3px;
+}
+.kofi:hover,
+.kofi:focus-visible {
+  color: var(--paper);
+  text-decoration-color: var(--red);
+}
+.support form {
+  order: 2;
+  width: 100%;
+  margin-top: 2px;
 }
 .line {
   display: flex;
